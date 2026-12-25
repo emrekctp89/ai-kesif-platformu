@@ -18,7 +18,7 @@ export async function generateMetadata({ params }) {
     path: locale === 'en' ? '/en/submit' : '/submit',
     locale,
   });
-  return { ...meta, title: { absolute: meta.title } };
+  return meta;
 }
 
 async function getCategories() {

@@ -87,6 +87,7 @@ export default async function LocaleLayout(props) {
 
   await cookies();
   const messages = await getMessages();
+  const tNav = await getTranslations({ locale, namespace: 'Navigation' });
   const organizationSchema = generateStructuredData('Organization', {});
   const websiteSchema = generateStructuredData('WebSite', { locale });
 
@@ -166,7 +167,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
               href="#main-content"
               className="sr-only fixed left-4 top-4 z-[100] rounded-md bg-background px-4 py-2 font-semibold text-foreground shadow-lg focus:not-sr-only focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
             >
-              İçeriğe geç
+              {tNav('skipToContent')}
             </a>
 
             <NextIntlClientProvider messages={messages}>

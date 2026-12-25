@@ -54,9 +54,7 @@ export default function Footer() {
             <Link href="/" className="mb-2 block text-xl font-bold tracking-tight text-foreground">
               AI Keşif
             </Link>
-            <p className="mb-1 text-sm text-muted-foreground">
-              © {year} AI Keşif Platformu. Tüm hakları saklıdır.
-            </p>
+            <p className="mb-1 text-sm text-muted-foreground">{t('copyright', { year })}</p>
             <p className="mt-1 text-xs text-muted-foreground">by Emre KOCATEPE</p>
           </div>
 

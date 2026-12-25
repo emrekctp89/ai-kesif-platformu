@@ -1,6 +1,6 @@
 'use client';
 
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter } from '@/i18n/routing';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,6 +13,7 @@ import { Globe } from 'lucide-react';
 
 export function LanguageSwitcher() {
   const locale = useLocale();
+  const t = useTranslations('Navigation');
   const router = useRouter();
   const pathname = usePathname();
 
@@ -26,7 +27,7 @@ export function LanguageSwitcher() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="h-9 w-9">
           <Globe className="h-[1.2rem] w-[1.2rem] scale-100 transition-all" />
-          <span className="sr-only">Dil seçin / Toggle language</span>
+          <span className="sr-only">{t('languageToggle')}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

@@ -39,11 +39,16 @@ export function generatePageMetadata({
   }`;
   const resolvedLocale = locale || (path === '/en' || path.startsWith('/en/') ? 'en' : 'tr');
 
+  const keywords =
+    resolvedLocale === 'en'
+      ? ['AI tools', 'artificial intelligence', 'AI discovery', 'AI platform', 'tool comparison']
+      : ['AI araçları', 'yapay zeka', 'AI keşfi', 'AI platformu', 'araç karşılaştırma'];
+
   return {
     metadataBase: new URL(siteConfig.url),
-    title: fullTitle,
+    title: { absolute: fullTitle },
     description: fullDescription,
-    keywords: ['AI araçları', 'yapay zeka', 'AI keşfi', 'AI platformu', 'araç karşılaştırma'],
+    keywords,
     authors: [{ name: author }],
     creator: author,
     publisher: siteConfig.name,
