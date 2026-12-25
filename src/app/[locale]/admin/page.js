@@ -11,6 +11,7 @@ import { AdminPageClient } from '@/components/AdminPageClient';
 import { Button } from '@/components/ui/button';
 import { sortCategoriesByCanonicalOrder } from '@/lib/categoryConfig';
 import { getCreatorApplications } from '@/app/actions/contentCreators';
+import { getApprovalMailBotState } from '@/lib/approvalMailBotRun';
 import { generatePageMetadata } from '@/utils/seo';
 
 export const dynamic = 'force-dynamic';
@@ -222,6 +223,7 @@ async function getAdminData() {
     adminAlerts: adminAlertsResult.data || [],
     kasifInteractions: kasifInteractionsResult.data || [],
     kasifGoalCandidates: kasifGoalCandidatesResult.data || [],
+    approvalMailBot: await getApprovalMailBotState(),
   };
 }
 
@@ -274,6 +276,7 @@ export default async function AdminPage({ params }) {
       adminAlerts: [],
       kasifInteractions: [],
       kasifGoalCandidates: [],
+      approvalMailBot: { paused: false, updatedAt: null, history: [] },
     };
   }
 

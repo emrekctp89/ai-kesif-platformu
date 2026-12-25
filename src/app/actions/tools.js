@@ -8,6 +8,7 @@ import { slugify } from '@/utils/slugify';
 import { Resend } from 'resend';
 import { getEmbedding } from './ai';
 import { NewToolSuggestionEmail } from '@/components/emails/NewToolSuggestionEmail';
+import { notifySuggesterOfDecision } from '@/lib/approvalMailBotRun';
 import { cookies } from 'next/headers';
 import { logServerError } from '@/utils/serverLogger';
 import logger from '@/utils/logger';
@@ -433,7 +434,7 @@ export async function approveTool(formData) {
 
   const { data: pendingTool, error: pendingToolError } = await supabaseAdmin
     .from('tools')
-    .select('name, link, category_id, slug')
+    .select('id, name, slug, link, category_id, suggester_email')
     .eq('id', toolId)
     .eq('is_approved', false)
     .maybeSingle();
@@ -487,7 +488,16 @@ export async function approveTool(formData) {
   revalidatePath('/admin');
   revalidatePath('/');
   revalidatePath(`/tool/${approvedTool.slug}`);
-  return { success: 'Araç başarıyla onaylandı.' };
+  try {
+    const mail = await notifySuggesterOfDecision({
+      decision: 'approved',
+      tool: pendingTool,
+    });
+    return { mailStatus: mail.status, mailReason: mail.reason };
+  } catch (mailError) {
+    logger.error('Onay mail botu çalışmadı:', mailError);
+    return { mailStatus: 'failed', mailReason: 'send_failed' };
+  }
 }
 
 export async function rejectTool(formData) {
@@ -509,7 +519,7 @@ export async function rejectTool(formData) {
   const supabaseAdmin = createAdminClient();
   const { data: pending } = await supabaseAdmin
     .from('tools')
-    .select('id, screenshot_url')
+    .select('id, name, slug, suggester_email, screenshot_url')
     .eq('id', toolId)
     .eq('is_approved', false)
     .maybeSingle();
@@ -536,7 +546,16 @@ export async function rejectTool(formData) {
   }
 
   revalidatePath('/admin');
-  return { success: 'Araç önerisi reddedildi.' };
+  try {
+    const mail = await notifySuggesterOfDecision({
+      decision: 'rejected',
+      tool: pending,
+    });
+    return { mailStatus: mail.status, mailReason: mail.reason };
+  } catch (mailError) {
+    logger.error('Red mail botu çalışmadı:', mailError);
+    return { mailStatus: 'failed', mailReason: 'send_failed' };
+  }
 }
 
 export async function rateTool(formData) {
