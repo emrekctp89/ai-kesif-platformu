@@ -21,6 +21,13 @@ import {
   normalizeToolUrl,
 } from '@/lib/toolQuality';
 import { getBlockedToolHost } from '@/lib/toolLinkPolicy';
+import {
+  inspectScreenshotFile,
+  normalizeDemoUrl,
+  normalizeSuggestionNote,
+  readScreenshotMagic,
+} from '@/lib/toolSubmissionAssets';
+import { deleteFromGCS, uploadToGCS } from '@/utils/gcs';
 
 const ITEMS_PER_PAGE = 12;
 const GEMINI_RETRY_BASE_DELAY_MS = 2500;
@@ -167,6 +174,15 @@ export async function submitTool(formData) {
           invalidEmail: 'Enter a valid email address.',
           invalidCategory: 'Select a valid category.',
           otherCategory: 'You selected “Other”. Briefly describe what kind of tool this is.',
+          invalidScreenshot: 'Upload a PNG, JPG, or WEBP screenshot up to 3 MB.',
+          invalidScreenshotContent: 'The screenshot file is not a valid image.',
+          screenshotUpload: 'The screenshot could not be uploaded. Try again in a moment.',
+          invalidDemo: 'Enter a valid http(s) demo link, or leave it empty.',
+          blockedDemo:
+            'Directory links are not accepted as a demo. Use a video or product walkthrough.',
+          suggestionNoteShort:
+            'The note to editors should be at least 8 characters, or leave it empty.',
+          suggestionNoteLong: 'The note to editors can be up to 280 characters.',
           generic: 'Something went wrong. Please try again.',
           duplicate: 'This tool has already been suggested or this name is already in use.',
         }
@@ -185,6 +201,14 @@ export async function submitTool(formData) {
           invalidCategory: 'Lütfen geçerli bir kategori seçin.',
           otherCategory:
             '“Diğer” kategorisini seçtiniz. Lütfen aracın ne tür bir araç olduğunu kısaca belirtin.',
+          invalidScreenshot: 'Ekran görüntüsü PNG, JPG veya WEBP olmalı ve 3 MB’ı geçmemeli.',
+          invalidScreenshotContent: 'Yüklenen dosya geçerli bir görsel değil.',
+          screenshotUpload: 'Ekran görüntüsü yüklenemedi. Biraz sonra tekrar deneyin.',
+          invalidDemo: 'Geçerli bir http(s) demo bağlantısı girin veya alanı boş bırakın.',
+          blockedDemo:
+            'Dizin bağlantıları demo olarak kabul edilmiyor. Video veya ürün turu ekleyin.',
+          suggestionNoteShort: 'Editör notu en az 8 karakter olmalı; istemezseniz boş bırakın.',
+          suggestionNoteLong: 'Editör notu en fazla 280 karakter olabilir.',
           generic: 'Bir hata oluştu, lütfen tekrar deneyin.',
           duplicate: 'Bu araç zaten önerilmiş veya bu isim kullanılıyor.',
         };
@@ -289,7 +313,40 @@ export async function submitTool(formData) {
     return redirectWithMessage(messages.otherCategory);
   }
 
+  const screenshot = inspectScreenshotFile(formData.get('screenshot'));
+  if (screenshot.error === 'type' || screenshot.error === 'size' || screenshot.error === 'name') {
+    return redirectWithMessage(messages.invalidScreenshot);
+  }
+  if (screenshot.present) {
+    const looksLikeImage = await readScreenshotMagic(formData.get('screenshot'), screenshot.mime);
+    if (!looksLikeImage) {
+      return redirectWithMessage(messages.invalidScreenshotContent);
+    }
+  }
+
+  const demo = normalizeDemoUrl(formData.get('demo_url'));
+  if (demo.error) {
+    return redirectWithMessage(messages.invalidDemo);
+  }
+  if (demo.url && getBlockedToolHost(demo.url)) {
+    return redirectWithMessage(messages.blockedDemo);
+  }
+
+  const suggestion = normalizeSuggestionNote(formData.get('suggestion_note'));
+  if (suggestion.error === 'short') return redirectWithMessage(messages.suggestionNoteShort);
+  if (suggestion.error === 'long') return redirectWithMessage(messages.suggestionNoteLong);
+
   const slug = slugify(name);
+  let screenshotUrl = null;
+  if (screenshot.present) {
+    const objectPath = `tool-screenshots/${slug}-${Date.now()}.${screenshot.ext}`;
+    try {
+      screenshotUrl = await uploadToGCS(objectPath, formData.get('screenshot'), screenshot.mime);
+    } catch (uploadError) {
+      logger.error('Araç ekran görüntüsü yüklenemedi:', uploadError);
+      return redirectWithMessage(messages.screenshotUpload);
+    }
+  }
 
   const toolData = {
     name,
@@ -300,6 +357,9 @@ export async function submitTool(formData) {
     category_note: category_note || null,
     pricing_model: pricing_model || null,
     platforms: platforms.length ? platforms : null,
+    screenshot_url: screenshotUrl,
+    demo_url: demo.url,
+    suggestion_note: suggestion.note,
     user_id: user?.id,
     suggester_email: final_suggester_email,
     is_approved: false,
@@ -316,6 +376,10 @@ export async function submitTool(formData) {
   const { error } = await supabase.from('tools').insert([toolData]);
 
   if (error) {
+    if (screenshotUrl) {
+      await deleteFromGCS(screenshotUrl);
+    }
+    logger.error('Araç önerisi kaydedilemedi:', error);
     let errorMessage = messages.generic;
     if (error.code === '23505') {
       errorMessage = messages.duplicate;
@@ -337,6 +401,9 @@ export async function submitTool(formData) {
         categoryNote: category_note || null,
         pricingModel: pricing_model || null,
         platforms: platforms.length ? platforms : null,
+        screenshotUrl,
+        demoUrl: demo.url,
+        suggestionNote: suggestion.note,
       }),
     });
   } catch (emailError) {
@@ -440,6 +507,13 @@ export async function rejectTool(formData) {
   }
 
   const supabaseAdmin = createAdminClient();
+  const { data: pending } = await supabaseAdmin
+    .from('tools')
+    .select('id, screenshot_url')
+    .eq('id', toolId)
+    .eq('is_approved', false)
+    .maybeSingle();
+
   const { data: rejectedTool, error } = await supabaseAdmin
     .from('tools')
     .delete()
@@ -455,6 +529,10 @@ export async function rejectTool(formData) {
 
   if (!rejectedTool) {
     return { error: 'Araç bulunamadı veya daha önce işleme alınmış.' };
+  }
+
+  if (pending?.screenshot_url) {
+    await deleteFromGCS(pending.screenshot_url);
   }
 
   revalidatePath('/admin');

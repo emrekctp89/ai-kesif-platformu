@@ -9,6 +9,9 @@ export const NewToolSuggestionEmail = ({
   categoryNote,
   pricingModel,
   platforms,
+  screenshotUrl,
+  demoUrl,
+  suggestionNote,
 }) => (
   <div>
     <h1>Yeni Bir AI Aracı Önerildi!</h1>
@@ -38,6 +41,21 @@ export const NewToolSuggestionEmail = ({
       {platforms && platforms.length ? (
         <li>
           <strong>Platformlar:</strong> {platforms.join(', ')}
+        </li>
+      ) : null}
+      {screenshotUrl ? (
+        <li>
+          <strong>Ekran görüntüsü:</strong> <a href={screenshotUrl}>{screenshotUrl}</a>
+        </li>
+      ) : null}
+      {demoUrl ? (
+        <li>
+          <strong>Demo:</strong> <a href={demoUrl}>{demoUrl}</a>
+        </li>
+      ) : null}
+      {suggestionNote ? (
+        <li>
+          <strong>Editör notu:</strong> {suggestionNote}
         </li>
       ) : null}
       {/* DEĞİŞİKLİK: Kullanıcı durumuna göre farklı metin gösteriyoruz */}

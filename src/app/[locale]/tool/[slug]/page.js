@@ -1,5 +1,6 @@
 import { getCategoryLabel } from '@/lib/categoryLocalization';
 import { notFound } from 'next/navigation';
+import Image from 'next/image';
 import { createClient } from '@supabase/supabase-js';
 import { Link } from '@/i18n/routing';
 import { Suspense } from 'react';
@@ -60,14 +61,27 @@ function createPublicClient() {
 
 async function getToolData(slug, categoryFallback) {
   const supabase = createPublicClient();
-  const { data: tool, error } = await supabase
+  const baseColumns =
+    'id, name, name_en, description, description_en, link, category_id, slug, pricing_model, platforms, tier, is_featured, created_at, updated_at, technical_details, link_check_status, link_check_error, link_check_http_status, link_checked_at';
+  const withAssets = `${baseColumns}, screenshot_url, demo_url`;
+
+  let { data: tool, error } = await supabase
     .from('tools')
-    .select(
-      'id, name, name_en, description, description_en, link, category_id, slug, pricing_model, platforms, tier, is_featured, created_at, updated_at, technical_details, link_check_status, link_check_error, link_check_http_status, link_checked_at'
-    )
+    .select(withAssets)
     .eq('slug', slug)
     .eq('is_approved', true)
     .maybeSingle();
+
+  if (error && /screenshot_url|demo_url/.test(error.message || '')) {
+    const fallback = await supabase
+      .from('tools')
+      .select(baseColumns)
+      .eq('slug', slug)
+      .eq('is_approved', true)
+      .maybeSingle();
+    tool = fallback.data;
+    error = fallback.error;
+  }
 
   if (error || !tool) return null;
 
@@ -491,6 +505,18 @@ export default async function ToolPage(props) {
                   {tool.displayDescription}
                 </p>
 
+                {tool.screenshot_url ? (
+                  <figure className="mt-5 overflow-hidden rounded-2xl border border-border/60 bg-muted/40">
+                    <Image
+                      src={tool.screenshot_url}
+                      alt={t('screenshotAlt', { name: tool.displayName })}
+                      width={1280}
+                      height={720}
+                      className="max-h-[420px] w-full object-contain"
+                    />
+                  </figure>
+                ) : null}
+
                 <div
                   className="mt-5 rounded-2xl border border-border/60 bg-background/70 p-3 shadow-sm backdrop-blur-sm sm:mt-6 sm:p-4"
                   aria-label={t('decisionSnapshot')}
@@ -572,6 +598,14 @@ export default async function ToolPage(props) {
                       {t('compare')}
                     </Link>
                   </Button>
+                  {tool.demo_url ? (
+                    <Button asChild size="lg" variant="outline" className="glass-button min-h-12">
+                      <a href={tool.demo_url} target="_blank" rel="noopener noreferrer">
+                        {t('watchDemo')}
+                        <ExternalLink className="ml-2 h-4 w-4" aria-hidden="true" />
+                      </a>
+                    </Button>
+                  ) : null}
                 </div>
 
                 <div className="mt-5 rounded-2xl border border-border/50 bg-background/60 p-4 backdrop-blur-sm">
