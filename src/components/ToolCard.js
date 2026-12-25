@@ -25,6 +25,8 @@ import { Button } from '@/components/ui/button';
 import ToolIcon from '@/components/ToolIcon';
 import { TrackedExternalLink } from '@/components/TrackedExternalLink';
 import { useLocale, useTranslations } from 'next-intl';
+import { formatPlatform } from '@/utils/formatPricing';
+import { formatTagLabel } from '@/lib/tagLocalization';
 
 // Bu sabitleri de bileşenin kendi dosyasına taşıyoruz
 const tierStyles = {
@@ -145,7 +147,7 @@ export default function ToolCard({ tool }) {
                   variant="outline"
                   className="hover:bg-accent hover:border-primary transition-colors"
                 >
-                  {tag.name}
+                  {formatTagLabel(tag.name, locale)}
                 </Badge>
               </Link>
             ))}
@@ -163,7 +165,7 @@ export default function ToolCard({ tool }) {
             {/* platform ikonları */}
             {tool.platforms &&
               tool.platforms.slice(0, 3).map((platform) => (
-                <span key={platform} title={platform}>
+                <span key={platform} title={formatPlatform(platform, tt('chromeExtension'))}>
                   {platformIcons[platform] || <Eye className="w-4 h-4" />}
                 </span>
               ))}

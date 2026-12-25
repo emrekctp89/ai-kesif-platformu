@@ -1,6 +1,7 @@
 'use client';
 
 import { getCategoryLabel } from '@/lib/categoryLocalization';
+import { formatTagLabel } from '@/lib/tagLocalization';
 
 import { useState, useEffect, Suspense, useMemo } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -86,7 +87,9 @@ export function HomepageClient({
     const categoryNames = new Map(
       categories.map((category) => [category.slug, getCategoryLabel(category, locale)])
     );
-    const tagNames = new Map(allTags.map((tag) => [String(tag.id), tag.name]));
+    const tagNames = new Map(
+      allTags.map((tag) => [String(tag.id), formatTagLabel(tag.name, locale)])
+    );
     const addFilter = ({ key, value, label, multiValue }) => {
       const nextParams = new URLSearchParams(searchParamsString);
 

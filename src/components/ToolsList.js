@@ -11,7 +11,8 @@ import { cn } from '@/lib/utils';
 import { recordVariantImpression, recordVariantClick } from '@/app/actions';
 import ToolIcon from '@/components/ToolIcon';
 import { TrackedExternalLink } from '@/components/TrackedExternalLink';
-import { formatRating, getActiveToolVariants, getOriginalToolVariant } from '@/utils/toolVariants';
+import { useLocale } from 'next-intl';
+import { formatTagLabel } from '@/lib/tagLocalization';
 
 // Seviyelere göre stiller
 const tierStyles = {
@@ -29,6 +30,7 @@ const tierStyles = {
 
 // Tek bir araç kartını yöneten, artık A/B testi yapabilen akıllı bileşen
 function ToolCard({ tool, user, isFavorited }) {
+  const locale = useLocale();
   const router = useRouter();
   const [displayedVariant, setDisplayedVariant] = React.useState(null);
 
@@ -114,7 +116,7 @@ function ToolCard({ tool, user, isFavorited }) {
                   variant="outline"
                   className="hover:bg-accent hover:border-primary transition-colors"
                 >
-                  {tag.name}
+                  {formatTagLabel(tag.name, locale)}
                 </Badge>
               </Link>
             ))}

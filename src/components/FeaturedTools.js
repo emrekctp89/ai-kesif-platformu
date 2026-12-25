@@ -17,7 +17,7 @@ import {
 import ToolIcon from '@/components/ToolIcon';
 import { TrackedExternalLink } from '@/components/TrackedExternalLink';
 import { getTranslations } from 'next-intl/server';
-import { formatPricing } from '@/utils/formatPricing';
+import { formatPlatform, formatPricing } from '@/utils/formatPricing';
 
 async function getFeaturedTools() {
   const supabase = await createClient(await cookies());
@@ -68,6 +68,7 @@ export async function FeaturedTools({ locale = 'tr' }) {
   const featuredTools = await getFeaturedTools();
   const t = await getTranslations({ locale, namespace: 'Discover' });
   const tPricing = await getTranslations({ locale, namespace: 'Pricing' });
+  const tTool = await getTranslations({ locale, namespace: 'ToolDetail' });
 
   if (featuredTools.length === 0) return null;
 
@@ -163,7 +164,7 @@ export async function FeaturedTools({ locale = 'tr' }) {
                       {t('platformShort')}
                     </span>
                     <p className="mt-1 truncate text-xs font-semibold text-white">
-                      {platforms[0] || 'Web'}
+                      {formatPlatform(platforms[0] || 'Web', tTool('chromeExtension'))}
                       {platforms.length > 1 ? ` +${platforms.length - 1}` : ''}
                     </p>
                   </div>

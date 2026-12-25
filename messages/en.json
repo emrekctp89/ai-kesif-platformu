@@ -771,7 +771,8 @@
   },
   "Tool": {
     "visitSite": "Visit Site",
-    "promoteTool": "Promote This Tool"
+    "promoteTool": "Promote This Tool",
+    "chromeExtension": "Chrome Extension"
   },
   "ToolLinkReport": {
     "trigger": "Report a broken link",

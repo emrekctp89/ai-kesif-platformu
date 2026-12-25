@@ -1,7 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { formatTagLabel } from '@/lib/tagLocalization';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   Command,
@@ -19,6 +20,7 @@ import { Separator } from '@/components/ui/separator';
 
 export function TagFilter({ allTags, selectedTags, onTagToggle }) {
   const t = useTranslations('Homepage');
+  const locale = useLocale();
   const [open, setOpen] = React.useState(false);
   const selectedTagObjects = allTags.filter((tag) => selectedTags.has(tag.id));
 
@@ -37,7 +39,7 @@ export function TagFilter({ allTags, selectedTags, onTagToggle }) {
               <div className="hidden space-x-1 lg:flex">
                 {selectedTagObjects.slice(0, 2).map((tag) => (
                   <Badge key={tag.id} variant="secondary" className="rounded-sm px-1 font-normal">
-                    {tag.name}
+                    {formatTagLabel(tag.name, locale)}
                   </Badge>
                 ))}
                 {selectedTagObjects.length > 2 && (
@@ -57,7 +59,11 @@ export function TagFilter({ allTags, selectedTags, onTagToggle }) {
             <CommandEmpty>{t('tagEmpty')}</CommandEmpty>
             <CommandGroup>
               {allTags.map((tag) => (
-                <CommandItem key={tag.id} value={tag.name} onSelect={() => onTagToggle(tag.id)}>
+                <CommandItem
+                  key={tag.id}
+                  value={`${tag.name} ${formatTagLabel(tag.name, locale)}`}
+                  onSelect={() => onTagToggle(tag.id)}
+                >
                   <Check
                     aria-hidden="true"
                     className={cn(
@@ -65,7 +71,7 @@ export function TagFilter({ allTags, selectedTags, onTagToggle }) {
                       selectedTags.has(tag.id) ? 'opacity-100' : 'opacity-0'
                     )}
                   />
-                  {tag.name}
+                  {formatTagLabel(tag.name, locale)}
                 </CommandItem>
               ))}
             </CommandGroup>
