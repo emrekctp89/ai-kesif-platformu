@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { generatePageMetadata } from '@/utils/seo';
 import { getSiteOrigin } from '@/utils/siteUrl';
+import { isAutoPaperBlurb, publicPostDescription } from '@/lib/contentQuality';
 
 export const revalidate = 3600;
 
@@ -77,7 +78,16 @@ export async function generateMetadata({ params }) {
 export default async function BlogPage({ params }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'Blog' });
-  const posts = await getPublishedPosts();
+  const posts = (await getPublishedPosts())
+    .map((post) => ({
+      ...post,
+      paperNote: isAutoPaperBlurb(post),
+      description: publicPostDescription(post, locale),
+    }))
+    .sort((a, b) => {
+      if (a.paperNote !== b.paperNote) return a.paperNote ? 1 : -1;
+      return new Date(b.published_at || 0) - new Date(a.published_at || 0);
+    });
   const categories = await getBlogCategories(posts);
   const { collectTagsFromPosts } = await import('@/lib/contentAuthors');
   const tags = collectTagsFromPosts(posts);

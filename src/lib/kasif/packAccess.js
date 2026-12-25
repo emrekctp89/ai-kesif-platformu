@@ -3,6 +3,7 @@
  */
 
 import { JOB_PACKS, getJobPackById, isRunnablePack, RUNNABLE_PACK_IDS } from './jobPacks';
+import { PAYMENTS_ENABLED } from '@/lib/paymentAvailability';
 
 /** Free users may start this many proHint packs per rolling window. */
 export const FREE_PRO_PACK_QUOTA = 0;
@@ -49,9 +50,9 @@ export function buildPackPaywall(locale = 'tr', reason = 'pro_required', options
 
   return {
     reason: 'pro_required',
-    titleKey: 'packs.paywallQuotaTitle',
-    bodyKey: 'packs.paywallQuotaBody',
-    ctaKey: 'packs.upgradeCta',
+    titleKey: PAYMENTS_ENABLED ? 'packs.paywallQuotaTitle' : 'packs.paywallSoonTitle',
+    bodyKey: PAYMENTS_ENABLED ? 'packs.paywallQuotaBody' : 'packs.paywallSoonBody',
+    ctaKey: PAYMENTS_ENABLED ? 'packs.upgradeCta' : 'packs.soonCta',
     ctaHref: `${prefix}/uyelik`,
     secondaryKey: 'packs.chatCta',
     secondaryHref: freePackHref,

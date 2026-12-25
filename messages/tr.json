@@ -109,6 +109,7 @@
     "backToBlog": "Blog’a dön",
     "guideBadge": "Rehber",
     "postBadge": "Yazı",
+    "paperNoteDisclaimer": "Bu metin otomatik üretildi. Araç adı eşlemesi doğrulanmadığı için ürün iddiası olarak kullanılmamalı.",
     "relatedCta": "Daha fazla yazı",
     "shareHint": "Bu yazıyı paylaşmak için sayfa adresini kopyalayabilirsin.",
     "readTime": "Yaklaşık {minutes} dk okuma",
@@ -256,6 +257,7 @@
     "statsGuides": "{count} rehber",
     "statsArticles": "{count} makale",
     "featuredBadge": "Öne çıkan",
+    "paperNoteBadge": "Doğrulanmamış not",
     "filterAll": "Tümü",
     "filterGuides": "Rehberler",
     "filterPosts": "Yazılar",
@@ -330,6 +332,12 @@
     "clearAll": "Seçimi temizle",
     "emptyTitle": "Henüz araç seçilmedi",
     "emptyBody": "Lütfen karşılaştırmak için yukarıdan en az iki araç seçin.",
+    "preset": {
+      "assistants": "Sohbet asistanları",
+      "image": "Görsel üretim",
+      "code": "Kod asistanları",
+      "search": "Araştırmalı arama"
+    },
     "needOneMore": "Karşılaştırma için bir araç daha seç.",
     "matrixHeading": "Özellik karşılaştırması",
     "matrixSubheading": "Puan, fiyat, platform ve kategori yan yana",
@@ -599,6 +607,7 @@
     "kasifCta": "Kâşif ile iş bitir",
     "kasifCtaHint": "Görev → araç → ilk sonuç",
     "goalVisual": "Görsel ve video üret",
+    "goalComingSoon": "Yakında",
     "goalMarketing": "Pazarlama içeriği hazırla",
     "goalCode": "Kodlama aracını bul",
     "goalAutomation": "Otomasyon & ajan kur",
@@ -697,6 +706,8 @@
     "successToast": "Geri bildiriminiz için teşekkürler!"
   },
   "Submit": {
+    "metaTitle": "AI aracı öner",
+    "metaDescription": "Kullandığın bir yapay zeka aracını incelemeye gönder. Ekran görüntüsü ve demo bağlantısı ekleyebilirsin.",
     "heroBadge": "AI Keşif dizinine katkıda bulunun",
     "heroTitle": "Yeni bir AI aracı öner",
     "heroSubtitle": "Keşfettiğiniz faydalı bir aracı toplulukla paylaşın. Form yaklaşık iki dakika sürer.",
@@ -785,6 +796,8 @@
     "submit": "Rapor gönder"
   },
   "Recommendation": {
+    "metaTitle": "AI araç tavsiyesi",
+    "metaDescription": "Yapmak istediğin işi yaz, katalogdaki araçlar arasından sana uygun seçenekleri ve nedenlerini gör.",
     "eyebrow": "Kâşif araç eşleştirmesi",
     "title": "İhtiyacını anlat, doğru AI aracını bul",
     "description": "Yapmak istediğin işi doğal bir dille yaz. Platformdaki araçları inceleyip sana en uygun üç seçeneği ve nedenlerini sunalım.",
@@ -862,6 +875,7 @@
     "similarHeading": "Bunları da Beğenebilirsiniz",
     "similarSubheading": "Karar vermeden önce aynı kullanım alanındaki alternatifleri hızlıca karşılaştır.",
     "similarReasonSame": "Aynı kategoride benzer bir kullanım alanı sunuyor.",
+    "similarReasonOverlap": "Açıklamasındaki iş, bu araca daha yakın.",
     "similarReasonAlt": "Keşif listenizi tamamlayabilecek alternatif bir yapay zeka aracı.",
     "similarWhy": "Neden benzer?",
     "viewDetails": "Detayları gör",
@@ -1337,6 +1351,8 @@
     "statsAuthors": "{count} yazar",
     "authorCount": "{count} yazar",
     "paperBadge": "Makale",
+    "unverifiedBadge": "Eşleme doğrulanmadı",
+    "openNote": "Notu aç",
     "untitledPaper": "Başlıksız makale",
     "resultsCount": "{count} sonuç",
     "noResultsTitle": "Sonuç bulunamadı",
@@ -1609,6 +1625,8 @@
     "sso": "Kurumsal SSO",
     "processing": "İşleniyor…",
     "loginTitle": "Tekrar hoş geldin",
+    "loginMetaTitle": "Giriş yap",
+    "loginMetaDescription": "AI Keşif hesabına gir. Katalog, karşılaştırma ve Kâşif için aynı hesap.",
     "loginDescription": "Hesabına giriş yap; kişisel akışına, favorilerine ve AI tavsiyelerine kaldığın yerden devam et.",
     "loginSubmit": "Giriş Yap",
     "loginPending": "Giriş yapılıyor…",
@@ -2389,6 +2407,7 @@
       "eyebrow": "İş paketleri",
       "title": "İş paketleri",
       "description": "Belirli bir işi adım adım tamamlayan paketler. Tüm iş paketleri PRO üyeliğe dahildir.",
+      "descriptionSoon": "Belirli bir işi adım adım tamamlayan paketler. PRO paketleri hazır; yeni üyelik satışı henüz açılmadı.",
       "layerBadge": "PRO",
       "proHint": "PRO",
       "askKasif": "Paketi sor",
@@ -2399,6 +2418,9 @@
       "quotaEmptyHint": "WorkMind ve tüm paketleri PRO ile aç. Temel sohbet herkese açık.",
       "loginCta": "Giriş yap",
       "upgradeCta": "Pro’ya geç",
+      "soonCta": "PRO yakında",
+      "paywallSoonTitle": "PRO satışı henüz açık değil",
+      "paywallSoonBody": "İş paketleri hazır, fakat yeni üyelik şu an satın alınamıyor. Kâşif sohbeti açık kalır.",
       "paywallLoginTitle": "Pro paket için giriş",
       "paywallLoginBody": "İş paketlerini kullanmak için giriş yap ve PRO üyeliğini etkinleştir. Kâşif sohbeti herkese açıktır.",
       "paywallQuotaTitle": "İş paketleri PRO üyeliğe dahil",
@@ -3706,5 +3728,28 @@
     "faqA3": "Dersi okuyup alıştırmayı yaptığını kendin işaretlersin. Son derste kontrol listesi ve kısa bir soru vardır. Bu ilerleme bir sertifika veya uzmanlık ölçümü değildir.",
     "faqQ4": "Hangi rotadan başlamalıyım?",
     "faqA4": "Yeni başlıyorsan 20 dakikalık AI asistanı veya üretkenlik rotasını seç. Belirli bir hedefin varsa arama ve seviye filtrelerini kullan. Birden fazla rota kaydedebilir, kaldığın derse dönebilirsin."
+  },
+  "Newsletter": {
+    "title": "Yapay zeka gelişmelerini kaçırmayın",
+    "description": "Yeni AI araçları, rehberler ve seçilmiş gelişmeler haftada bir e-postanıza gelsin. Spam yok.",
+    "emailLabel": "E-posta adresiniz",
+    "emailPlaceholder": "E-posta adresiniz",
+    "submit": "Abone ol",
+    "submitting": "Abonelik gönderiliyor",
+    "privacy": "İstediğiniz zaman çıkabilirsiniz. Bilgileriniz paylaşılmaz.",
+    "privacyLong": "İstediğiniz zaman abonelikten çıkabilirsiniz. Bilgileriniz üçüncü kişilerle paylaşılmaz."
+  },
+  "AuthShowcase": {
+    "quote1": "Onaylı yapay zeka araçlarını kategorilere ayırıp fiyat, platform ve puanla incelersin.",
+    "author1": "Katalog",
+    "quote2": "İki aracı yan yana koyup fiyat, puan ve kullanım alanını aynı tabloda görürsün.",
+    "author2": "Karşılaştırma",
+    "quote3": "Ne yapmak istediğini yazarsın. Kâşif yalnızca bu katalogdaki kayıtlardan seçenek sunar.",
+    "author3": "Kâşif",
+    "quote4": "Kısa dersler ve alıştırmalar ücretsiz. İlerleme bu tarayıcıda kalır.",
+    "author4": "Öğren",
+    "highlight1": "Araçlar editör onayından sonra listelenir",
+    "highlight2": "Karşılaştırma en fazla dört araç alır",
+    "highlight3": "PRO satışı kapalıyken sohbet açık kalır"
   }
 }

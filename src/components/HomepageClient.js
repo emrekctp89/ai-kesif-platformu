@@ -26,7 +26,7 @@ import {
 import { ReceiptSocialProofStrip } from '@/components/kasif/ReceiptSocialProofStrip';
 
 const quickStartDefs = [
-  { href: '/kategori/gorsel-video', labelKey: 'goalVisual', icon: ImageIcon },
+  { labelKey: 'goalVisual', icon: ImageIcon, comingSoon: true },
   { href: '/kategori/pazarlama', labelKey: 'goalMarketing', icon: Megaphone },
   { href: '/kategori/kod-yazilim', labelKey: 'goalCode', icon: Code2 },
   { href: '/kategori/otomasyon-ajan', labelKey: 'goalAutomation', icon: Sparkles },
@@ -332,8 +332,23 @@ export function HomepageClient({
               {t('popularGoals')}
             </p>
             <div className="flex flex-wrap justify-center gap-2.5">
-              {quickStartDefs.map(({ href, labelKey, icon: Icon }) => {
+              {quickStartDefs.map(({ href, labelKey, icon: Icon, comingSoon }) => {
                 const label = t(labelKey);
+                if (comingSoon) {
+                  return (
+                    <span
+                      key={labelKey}
+                      aria-disabled="true"
+                      className="inline-flex min-h-10 cursor-default items-center gap-2 rounded-full border border-dashed border-border/70 bg-muted/40 px-4 py-2 text-sm font-semibold text-muted-foreground"
+                    >
+                      <Icon aria-hidden="true" className="h-4 w-4" />
+                      {label}
+                      <span className="rounded-full bg-background px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide">
+                        {t('goalComingSoon')}
+                      </span>
+                    </span>
+                  );
+                }
                 return (
                   <Link
                     key={href}

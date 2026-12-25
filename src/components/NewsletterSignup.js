@@ -6,16 +6,15 @@ import { subscribeToNewsletter } from '@/app/actions/subscribe';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
 
 /**
  * @param {{ className?: string, compact?: boolean, title?: string, description?: string }} props
  */
-export function NewsletterSignup({
-  className = '',
-  compact = false,
-  title = 'Yapay Zeka Gelişmelerini Kaçırmayın',
-  description = 'En yeni AI araçları, rehberler ve sektördeki güncel gelişmeler her hafta e-posta kutunuza gelsin. Spam yok, sadece değer üretiyoruz.',
-}) {
+export function NewsletterSignup({ className = '', compact = false, title, description }) {
+  const t = useTranslations('Newsletter');
+  const heading = title || t('title');
+  const body = description || t('description');
   const [isPending, startTransition] = React.useTransition();
   const [status, setStatus] = React.useState({ type: 'idle', message: '' });
 
@@ -49,14 +48,14 @@ export function NewsletterSignup({
         ) : (
           <form action={handleSubmit}>
             <label htmlFor={formId} className="sr-only">
-              E-posta adresiniz
+              {t('emailLabel')}
             </label>
             <div className="flex flex-col gap-2 sm:flex-row">
               <Input
                 id={formId}
                 name="email"
                 type="email"
-                placeholder="E-posta adresiniz..."
+                placeholder={t('emailPlaceholder')}
                 required
                 className="h-12 min-w-0 flex-auto rounded-xl border-primary/20 bg-background/80 focus-visible:ring-primary/30"
                 disabled={isPending}
@@ -75,11 +74,11 @@ export function NewsletterSignup({
                 {isPending ? (
                   <>
                     <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" />
-                    <span className="sr-only">Abonelik gönderiliyor</span>
+                    <span className="sr-only">{t('submitting')}</span>
                   </>
                 ) : (
                   <>
-                    Abone Ol
+                    {t('submit')}
                     <ArrowRight aria-hidden="true" className="ml-2 h-4 w-4" />
                   </>
                 )}
@@ -95,7 +94,7 @@ export function NewsletterSignup({
               </p>
             )}
             <p id="newsletter-help-compact" className="mt-2 text-xs text-muted-foreground">
-              İstediğiniz zaman çıkabilirsiniz. Bilgileriniz paylaşılmaz.
+              {t('privacy')}
             </p>
           </form>
         )}
@@ -120,9 +119,9 @@ export function NewsletterSignup({
         </div>
 
         <h2 className="mb-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-          {title}
+          {heading}
         </h2>
-        <p className="mx-auto mb-8 max-w-xl text-lg text-muted-foreground">{description}</p>
+        <p className="mx-auto mb-8 max-w-xl text-lg text-muted-foreground">{body}</p>
 
         {status.type === 'success' ? (
           <div
@@ -135,14 +134,14 @@ export function NewsletterSignup({
         ) : (
           <form action={handleSubmit} className="mx-auto max-w-md">
             <label htmlFor={formId} className="sr-only">
-              E-posta adresiniz
+              {t('emailLabel')}
             </label>
             <div className="flex flex-col gap-3 sm:flex-row">
               <Input
                 id={formId}
                 name="email"
                 type="email"
-                placeholder="E-posta adresiniz..."
+                placeholder={t('emailPlaceholder')}
                 required
                 className="h-12 min-w-0 flex-auto rounded-xl border-primary/20 bg-background/50 focus-visible:ring-primary/30"
                 disabled={isPending}
@@ -159,11 +158,11 @@ export function NewsletterSignup({
                 {isPending ? (
                   <>
                     <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" />
-                    <span className="sr-only">Abonelik gönderiliyor</span>
+                    <span className="sr-only">{t('submitting')}</span>
                   </>
                 ) : (
                   <>
-                    Abone Ol
+                    {t('submit')}
                     <ArrowRight aria-hidden="true" className="ml-2 h-4 w-4" />
                   </>
                 )}
@@ -181,7 +180,7 @@ export function NewsletterSignup({
             )}
 
             <p id="newsletter-help" className="mt-4 text-xs text-muted-foreground">
-              İstediğiniz zaman abonelikten çıkabilirsiniz. Bilgileriniz 3. şahıslarla paylaşılmaz.
+              {t('privacyLong')}
             </p>
           </form>
         )}

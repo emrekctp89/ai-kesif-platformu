@@ -88,6 +88,10 @@ async function getCategoryPageData(slug) {
 
 export async function generateMetadata({ params }) {
   const { slug, locale } = await params;
+  const primarySlug = resolvePrimarySlug(slug);
+  if (primarySlug && primarySlug !== slug) {
+    redirect(locale === 'en' ? `/en/kategori/${primarySlug}` : `/kategori/${primarySlug}`);
+  }
   const category = await getCategory(slug);
   const t = await getTranslations({ locale, namespace: 'CategoryDetail' });
 

@@ -109,6 +109,7 @@
     "backToBlog": "Back to blog",
     "guideBadge": "Guide",
     "postBadge": "Post",
+    "paperNoteDisclaimer": "This text was generated automatically. The tool name was not verified, so do not treat it as a product review.",
     "relatedCta": "More posts",
     "shareHint": "Copy the page URL to share this post.",
     "readTime": "About {minutes} min read",
@@ -256,6 +257,7 @@
     "statsGuides": "{count} guides",
     "statsArticles": "{count} articles",
     "featuredBadge": "Featured",
+    "paperNoteBadge": "Unverified note",
     "filterAll": "All",
     "filterGuides": "Guides",
     "filterPosts": "Posts",
@@ -330,6 +332,12 @@
     "clearAll": "Clear selection",
     "emptyTitle": "No tools selected",
     "emptyBody": "Please select at least two tools above to compare.",
+    "preset": {
+      "assistants": "Chat assistants",
+      "image": "Image generation",
+      "code": "Coding assistants",
+      "search": "Research search"
+    },
     "needOneMore": "Select one more tool to compare.",
     "matrixHeading": "Feature comparison",
     "matrixSubheading": "Rating, pricing, platforms, and category side by side",
@@ -599,6 +607,7 @@
     "kasifCta": "Finish a job with Kâşif",
     "kasifCtaHint": "Job → tool → first result",
     "goalVisual": "Create image & video",
+    "goalComingSoon": "Soon",
     "goalMarketing": "Prepare marketing content",
     "goalCode": "Find coding tools",
     "goalAutomation": "Build automation & agents",
@@ -697,6 +706,8 @@
     "successToast": "Thanks for your feedback!"
   },
   "Submit": {
+    "metaTitle": "Suggest an AI tool",
+    "metaDescription": "Send an AI tool for review. You can add a screenshot and a demo link.",
     "heroBadge": "Contribute to the AI Keşif directory",
     "heroTitle": "Suggest a new AI tool",
     "heroSubtitle": "Share a useful tool you've discovered with the community. The form takes about two minutes.",
@@ -785,6 +796,8 @@
     "submit": "Submit report"
   },
   "Recommendation": {
+    "metaTitle": "AI tool recommendation",
+    "metaDescription": "Describe the job you want done and see matching tools from the catalog, with reasons.",
     "eyebrow": "Kâşif tool matching",
     "title": "Describe your goal and find the right AI tool",
     "description": "Tell us what you want to accomplish in your own words. We’ll review the tools on the platform and show you the three best matches, with reasons.",
@@ -862,6 +875,7 @@
     "similarHeading": "You may also like",
     "similarSubheading": "Quickly compare alternatives in the same use case before deciding.",
     "similarReasonSame": "Offers a similar use case in the same category.",
+    "similarReasonOverlap": "Its description is closer to the job this tool does.",
     "similarReasonAlt": "An alternative AI tool that can complete your discovery list.",
     "similarWhy": "Why similar?",
     "viewDetails": "View details",
@@ -1337,6 +1351,8 @@
     "statsAuthors": "{count} authors",
     "authorCount": "{count} authors",
     "paperBadge": "Paper",
+    "unverifiedBadge": "Match not verified",
+    "openNote": "Open note",
     "untitledPaper": "Untitled paper",
     "resultsCount": "{count} results",
     "noResultsTitle": "No matches",
@@ -1609,6 +1625,8 @@
     "sso": "Enterprise SSO",
     "processing": "Processing…",
     "loginTitle": "Welcome back",
+    "loginMetaTitle": "Log in",
+    "loginMetaDescription": "Sign in to AI Keşif. One account for the catalog, comparisons, and Kâşif.",
     "loginDescription": "Sign in to pick up your feed, favorites, and AI recommendations.",
     "loginSubmit": "Sign in",
     "loginPending": "Signing in…",
@@ -2389,6 +2407,7 @@
       "eyebrow": "Job packs",
       "title": "Job packs",
       "description": "Step-by-step packs for specific tasks. All job packs are included in PRO.",
+      "descriptionSoon": "Step-by-step packs for specific tasks. PRO packs are ready; new membership sales are not open yet.",
       "layerBadge": "PRO",
       "proHint": "PRO",
       "askKasif": "Ask pack",
@@ -2399,6 +2418,9 @@
       "quotaEmptyHint": "Unlock WorkMind and all packs with PRO. Basic chat is open to everyone.",
       "loginCta": "Sign in",
       "upgradeCta": "Go Pro",
+      "soonCta": "PRO coming soon",
+      "paywallSoonTitle": "PRO sales are not open yet",
+      "paywallSoonBody": "Job packs are ready, but new memberships cannot be purchased right now. Kâşif chat stays open.",
       "paywallLoginTitle": "Sign in for Pro packs",
       "paywallLoginBody": "Sign in and activate PRO to use job packs. Kâşif chat is available to everyone.",
       "paywallQuotaTitle": "Job packs are included in PRO",
@@ -3706,5 +3728,28 @@
     "faqA3": "You mark a lesson after reading it and doing the exercise. The final lesson includes a checklist and a short question. This progress is not a certificate or a measure of expertise.",
     "faqQ4": "Which route should I start with?",
     "faqA4": "New learners can start with the twenty-minute AI assistant or productivity route. For a specific goal, use search and level filters. Save several routes and return to the lesson you left open."
+  },
+  "Newsletter": {
+    "title": "Don’t miss AI developments",
+    "description": "New AI tools, guides, and selected updates, once a week. No spam.",
+    "emailLabel": "Your email address",
+    "emailPlaceholder": "Your email address",
+    "submit": "Subscribe",
+    "submitting": "Sending subscription",
+    "privacy": "You can leave any time. We don’t share your information.",
+    "privacyLong": "You can unsubscribe any time. We don’t share your information with third parties."
+  },
+  "AuthShowcase": {
+    "quote1": "Browse approved AI tools with category, price, platform, and rating.",
+    "author1": "Catalog",
+    "quote2": "Put two tools side by side and compare price, rating, and use case.",
+    "author2": "Compare",
+    "quote3": "Describe the job. Kâşif only suggests records that are already in this catalog.",
+    "author3": "Kâşif",
+    "quote4": "Short lessons and exercises are free. Progress stays in this browser.",
+    "author4": "Learn",
+    "highlight1": "Tools are listed after editorial review",
+    "highlight2": "A comparison holds up to four tools",
+    "highlight3": "Chat stays open while PRO sales are closed"
   }
 }

@@ -86,7 +86,7 @@ function PostCard({ post, locale, t, featured = false }) {
             <div className="flex flex-wrap items-center gap-2">
               {featured ? <Badge className="font-semibold">{t('featuredBadge')}</Badge> : null}
               <Badge variant={isGuide ? 'default' : 'outline'} className="font-semibold">
-                {isGuide ? t('guideBadge') : t('postBadge')}
+                {post.paperNote ? t('paperNoteBadge') : isGuide ? t('guideBadge') : t('postBadge')}
               </Badge>
               {dateLabel ? (
                 <span className="text-xs text-muted-foreground">{dateLabel}</span>
@@ -180,8 +180,8 @@ export function BlogListingClient({ posts, locale, categories = [], tags = [] })
     });
   }, [posts, query, filter, categoryId, tagId]);
 
-  const featured = filtered[0] || null;
-  const rest = featured ? filtered.slice(1) : [];
+  const featured = filtered.find((post) => !post.paperNote) || null;
+  const rest = featured ? filtered.filter((post) => post !== featured) : filtered;
 
   const filters = [
     { id: 'all', label: t('filterAll') },

@@ -7,6 +7,19 @@ import { Button } from '@/components/ui/button';
 import { AnalyticsEvent } from '@/components/AnalyticsEvent';
 import { filterPrimaryCategories, sortCategoriesByCanonicalOrder } from '@/lib/categoryConfig';
 import { Link } from '@/i18n/routing';
+import { generatePageMetadata } from '@/utils/seo';
+
+export async function generateMetadata({ params }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'Submit' });
+  const meta = generatePageMetadata({
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+    path: locale === 'en' ? '/en/submit' : '/submit',
+    locale,
+  });
+  return { ...meta, title: { absolute: meta.title } };
+}
 
 async function getCategories() {
   const supabase = await createClient();

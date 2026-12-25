@@ -2,64 +2,19 @@
 
 import { useEffect, useState } from 'react';
 import { Bot, Quote } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { FutureAiGlyph } from '@/components/FutureAiGlyph';
 
-const quotes = [
-  {
-    quote:
-      'Üç günde, fikir aşamasından canlı bir web sitesine... Bu platform, hızın ve modern teknolojinin kanıtı.',
-    author: 'Bir Geliştirici',
-  },
-  {
-    quote:
-      'Aradığım tüm yapay zeka araçları tek bir yerde. Zaman kazandıran, ilham veren bir merkez.',
-    author: 'İçerik Üreticisi',
-  },
-  {
-    quote:
-      'Sadece bir araç listesi değil, aynı zamanda yeni teknolojileri keşfetmek için bir başlangıç noktası.',
-    author: 'Teknoloji Meraklısı',
-  },
-  {
-    quote:
-      'Kullanıcı dostu arayüzü ve akıcı deneyimiyle, bu proje potansiyelin tasarımla buluşmasıdır.',
-    author: 'UI/UX Tasarımcısı',
-  },
-  {
-    quote:
-      'Hayal gücü bilgiden daha önemlidir. Çünkü bilgi sınırlıdır, ama hayal gücü tüm dünyayı kapsar.',
-    author: 'Albert Einstein',
-  },
-  {
-    quote: 'Bir şeyi basitçe açıklayamıyorsan, onu yeterince iyi anlamamışsındır.',
-    author: 'Richard Feynman',
-  },
-  {
-    quote: 'Teknoloji iyi ya da kötü değildir; nasıl kullandığınıza bağlıdır.',
-    author: 'Gene Spafford',
-  },
-  {
-    quote: 'Gerçekten yeni bir fikri kabul etmek için eski kuşağın ölmesini beklemek gerekebilir.',
-    author: 'Max Planck',
-  },
-  {
-    quote: 'Hiçbir şey sorgulanamaz değildir. Bilim, sürekli şüpheyle ilerler.',
-    author: 'Carl Sagan',
-  },
-  {
-    quote: 'En derin gerçekler genellikle en basit ifadelerle anlatılabilir.',
-    author: 'Stephen Hawking',
-  },
-];
-
-const highlights = [
-  'Binlerce AI aracı tek listede',
-  'Kişisel tavsiye ve karşılaştırma',
-  'Topluluk eserleri ve akış',
-];
+const QUOTE_IDS = [1, 2, 3, 4];
 
 export default function ScrollingQuotes() {
+  const t = useTranslations('AuthShowcase');
   const [currentIndex, setCurrentIndex] = useState(0);
+  const quotes = QUOTE_IDS.map((id) => ({
+    quote: t(`quote${id}`),
+    author: t(`author${id}`),
+  }));
+  const highlights = [t('highlight1'), t('highlight2'), t('highlight3')];
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -67,7 +22,7 @@ export default function ScrollingQuotes() {
     }, 5000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [quotes.length]);
 
   return (
     <div className="brand-gradient-flow relative hidden h-full min-h-[520px] overflow-hidden lg:flex lg:items-center lg:justify-center">
