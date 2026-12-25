@@ -23,6 +23,7 @@ import {
   Trash2,
 } from 'lucide-react';
 
+import { ApprovalMailBotCard } from '@/components/admin/ApprovalMailBotCard';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -265,6 +266,11 @@ function PendingToolCard({ tool, categories, allTags, hasDuplicateLink }) {
         return;
       }
       toast.success(result?.success || successFallback);
+      if (result?.mailStatus === 'sent') toast.success(t('mailBotToastSent'));
+      else if (result?.mailStatus === 'failed') toast.error(t('mailBotToastFailed'));
+      else if (result?.mailStatus === 'paused') toast(t('mailBotToastPaused'));
+      else if (result?.mailReason === 'internal_sender') toast(t('mailBotToastInternal'));
+      else if (result?.mailReason === 'invalid_email') toast(t('mailBotToastInvalid'));
       router.refresh();
     });
   };
@@ -481,6 +487,7 @@ function ApprovalQueueTab({
   approvedTools,
   categories,
   allTags,
+  approvalMailBot,
 }) {
   const t = useTranslations('AdminClient');
   const router = useRouter();
@@ -598,6 +605,7 @@ function ApprovalQueueTab({
         </CardContent>
       </Card>
 
+      <ApprovalMailBotCard bot={approvalMailBot} />
       <Card className="glass-panel border-border/50">
         <CardHeader>
           <CardTitle>{t('pendingToolsTitle', { count: unapprovedTools.length })}</CardTitle>
@@ -3668,6 +3676,7 @@ export function AdminPageClient({ data }) {
     creatorApplications = [],
     kasifInteractions = [],
     kasifGoalCandidates = [],
+    approvalMailBot = { paused: false, history: [] },
   } = data;
 
   const approvalCount = unapprovedTools.length + unapprovedShowcaseItems.length;
@@ -3750,6 +3759,7 @@ export function AdminPageClient({ data }) {
           approvedTools={approvedTools}
           categories={categories}
           allTags={allTags}
+          approvalMailBot={approvalMailBot}
         />
       </TabsContent>
 
