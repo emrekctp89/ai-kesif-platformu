@@ -17,18 +17,41 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { generatePageMetadata } from '@/utils/seo';
 import { getSiteOrigin } from '@/utils/siteUrl';
+import { isAutoPaperBlurb, publicPostDescription } from '@/lib/contentQuality';
 
 export const revalidate = 3600;
 
-async function getResearchPapers() {
+async function getResearchPapers(locale) {
   const supabase = await createClient(await cookies());
   const { data, error } = await supabase.rpc('get_all_published_papers');
 
+  if (!error && data?.length) return data;
+
   if (error) {
     logger.error('Araştırma makaleleri çekilirken hata:', error);
+  }
+
+  const { data: notes, error: notesError } = await supabase
+    .from('posts')
+    .select('id, title, slug, description, published_at')
+    .eq('status', 'Yayınlandı')
+    .ilike('description', '%bilimsel makalenin özeti%')
+    .order('published_at', { ascending: false })
+    .limit(40);
+
+  if (notesError) {
+    logger.error('Araştırma yedek notları çekilemedi:', notesError);
     return [];
   }
-  return data || [];
+
+  return (notes || []).filter(isAutoPaperBlurb).map((post) => ({
+    id: post.id,
+    paper_title: post.title,
+    paper_summary: publicPostDescription(post, locale),
+    published_at: post.published_at,
+    blog_path: `/blog/${post.slug}`,
+    unverified: true,
+  }));
 }
 
 export async function generateMetadata({ params }) {
@@ -44,7 +67,7 @@ export async function generateMetadata({ params }) {
 export default async function ResearchPortalPage({ params }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'ResearchPage' });
-  const papers = await getResearchPapers();
+  const papers = await getResearchPapers(locale);
   const siteUrl = getSiteOrigin();
 
   const authorCount = new Set(

@@ -406,7 +406,7 @@ export function PackRunnerPanel({
                 {t(
                   accessError.reason === 'login_required'
                     ? 'packs.paywallLoginTitle'
-                    : 'packs.paywallQuotaTitle'
+                    : buildPackPaywall(locale, 'pro_required').titleKey
                 )}
               </p>
               <p

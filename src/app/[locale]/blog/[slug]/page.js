@@ -17,6 +17,7 @@ import {
   User,
 } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
+import { publicPostDescription, isAutoPaperBlurb } from '@/lib/contentQuality';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -93,7 +94,7 @@ function estimateReadMinutes(content) {
 
 export async function generateMetadata(props) {
   const params = await props.params;
-  const { slug } = params;
+  const { slug, locale } = params;
   const post = await getPost(slug);
 
   if (!post) {
@@ -102,7 +103,7 @@ export async function generateMetadata(props) {
 
   return generateBlogMetadata({
     title: post.title,
-    description: post.description,
+    description: publicPostDescription(post, locale),
     slug: post.slug,
     image: post.featured_image_url,
     publishedDate: post.published_at,
@@ -119,6 +120,8 @@ export default async function PostPage(props0) {
 
   if (!post) notFound();
 
+  const summary = publicPostDescription(post, locale);
+  const paperNote = isAutoPaperBlurb(post);
   const dateLabel = formatDate(post.published_at, locale);
   const isGuide = post.type === 'Rehber';
   const minutes = estimateReadMinutes(post.content);
@@ -181,10 +184,13 @@ export default async function PostPage(props0) {
               {post.title}
             </h1>
 
-            {post.description ? (
+            {summary ? (
               <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
-                {post.description}
+                {summary}
               </p>
+            ) : null}
+            {paperNote ? (
+              <p className="text-sm text-amber-800 dark:text-amber-200">{t('paperNoteDisclaimer')}</p>
             ) : null}
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">

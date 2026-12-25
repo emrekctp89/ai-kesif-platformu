@@ -2026,7 +2026,7 @@ export async function fetchMoreTools({ page = 0, searchParams, locale = 'tr' }) 
 
   const searchText = searchParams.search || null;
   const categorySlug = searchParams.category || null;
-  const sortBy = searchParams.sort || 'newest';
+  const sortBy = searchParams.sort || 'popularity';
   const tags = searchParams.tags ? searchParams.tags.split(',').map(Number) : [];
   const pricingModel = searchParams.pricing || null;
   const platforms = searchParams.platforms ? searchParams.platforms.split(',') : [];

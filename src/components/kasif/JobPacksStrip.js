@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { ArrowRight, Layers3, Lock, Sparkles } from 'lucide-react';
 import { listJobPacks, buildPackWorkmindUrl, isRunnablePack } from '@/lib/kasif/jobPacks';
 import { buildPackPaywall } from '@/lib/kasif/packAccess';
+import { PAYMENTS_ENABLED } from '@/lib/paymentAvailability';
 import { trackEvent } from '@/utils/analytics';
 import { PackRunnerPanel } from '@/components/kasif/PackRunnerPanel';
 
@@ -131,7 +132,9 @@ export function JobPacksStrip({
           <h2 id="kasif-packs-heading" className="text-sm font-semibold sm:text-base">
             {t('packs.title')}
           </h2>
-          <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{t('packs.description')}</p>
+          <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
+            {t(PAYMENTS_ENABLED ? 'packs.description' : 'packs.descriptionSoon')}
+          </p>
           {access && !access.isPro && access.freeRunsLeft != null && access.freeRunsLeft > 0 ? (
             <p className="mt-1.5 text-[11px] text-muted-foreground">
               {t('packs.quotaHint', {
@@ -142,15 +145,15 @@ export function JobPacksStrip({
           ) : null}
           {quotaEmpty ? (
             <div className="mt-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] leading-4 text-amber-950 dark:text-amber-100">
-              <p className="font-semibold">{t('packs.paywallQuotaTitle')}</p>
-              <p className="mt-0.5 opacity-90">{t('packs.quotaEmptyHint')}</p>
+              <p className="font-semibold">{t(buildPackPaywall(locale).titleKey)}</p>
+              <p className="mt-0.5 opacity-90">{t(buildPackPaywall(locale).bodyKey)}</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 <Link
-                  href={locale === 'en' ? '/en/uyelik' : '/uyelik'}
+                  href={buildPackPaywall(locale).ctaHref}
                   className="font-semibold text-primary hover:underline"
                   onClick={() => trackEvent('kasif_pack_quota_upgrade_click')}
                 >
-                  {t('packs.upgradeCta')}
+                  {t(buildPackPaywall(locale).ctaKey)}
                 </Link>
                 <Link
                   href={locale === 'en' ? '/en/kasif' : '/kasif'}
@@ -242,7 +245,7 @@ export function JobPacksStrip({
                   <p className="mt-1.5 text-[11px] font-medium text-amber-800 dark:text-amber-200">
                     {reason === 'login_required'
                       ? t('packs.lockedHintLogin')
-                      : t('packs.lockedHintQuota')}
+                      : t(paywall?.titleKey || 'packs.lockedHintQuota')}
                   </p>
                 ) : null}
                 <ol className="mt-2 space-y-0.5 text-[11px] text-muted-foreground">

@@ -27,7 +27,7 @@ const filterParamKeys = ['sort', 'category', 'tags', 'pricing', 'platforms'];
 
 function filtersFromSearchParams(searchParams) {
   return {
-    sort: searchParams.get('sort') || 'newest',
+    sort: searchParams.get('sort') || 'popularity',
     category: searchParams.get('category') || 'all',
     tags: new Set(
       (searchParams.get('tags') || '')
@@ -44,7 +44,7 @@ function filtersFromSearchParams(searchParams) {
 function countActiveFilters(filters) {
   return Object.values(filters).reduce((count, value) => {
     if (value instanceof Set) return count + value.size;
-    if (value && value !== 'newest' && value !== 'all') return count + 1;
+    if (value && value !== 'popularity' && value !== 'all') return count + 1;
     return count;
   }, 0);
 }
@@ -71,7 +71,7 @@ export function FilterSheet({ categories, allTags, fixedSearchParams }) {
     const newParams = new URLSearchParams(searchParamsString);
     filterParamKeys.forEach((key) => newParams.delete(key));
 
-    if (tempFilters.sort && tempFilters.sort !== 'newest') newParams.set('sort', tempFilters.sort);
+    if (tempFilters.sort && tempFilters.sort !== 'popularity') newParams.set('sort', tempFilters.sort);
     if (!hasFixedCategory && tempFilters.category && tempFilters.category !== 'all')
       newParams.set('category', tempFilters.category);
     if (tempFilters.tags.size > 0) newParams.set('tags', Array.from(tempFilters.tags).join(','));

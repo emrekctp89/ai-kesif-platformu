@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Link } from '@/i18n/routing';
 
 function PaperCard({ paper, t }) {
   const authors = Array.isArray(paper.authors) ? paper.authors : [];
@@ -31,6 +32,11 @@ function PaperCard({ paper, t }) {
           <Badge variant="outline" className="font-semibold">
             {t('paperBadge')}
           </Badge>
+          {paper.unverified ? (
+            <Badge variant="secondary" className="font-semibold">
+              {t('unverifiedBadge')}
+            </Badge>
+          ) : null}
           {year ? <span className="text-xs font-medium text-muted-foreground">{year}</span> : null}
           {authors.length > 0 ? (
             <span className="text-xs text-muted-foreground">
@@ -92,6 +98,14 @@ function PaperCard({ paper, t }) {
                 <ExternalLink className="mr-1.5 h-4 w-4" aria-hidden="true" />
                 {t('readFullPaper')}
               </a>
+            </Button>
+          </div>
+        ) : paper.blog_path ? (
+          <div className="pt-1">
+            <Button asChild size="sm" variant="outline" className="glass-button">
+              <Link href={paper.blog_path} prefetch={false}>
+                {t('openNote')}
+              </Link>
             </Button>
           </div>
         ) : null}

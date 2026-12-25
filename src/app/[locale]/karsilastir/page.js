@@ -16,6 +16,7 @@ import { TrackedExternalLink } from '@/components/TrackedExternalLink';
 import { formatPricing } from '@/utils/formatPricing';
 import { generatePageMetadata } from '@/utils/seo';
 import { requireProAccess } from '@/lib/proAccess';
+import { matchComparePresets } from '@/lib/contentQuality';
 
 const getSupabase = () =>
   createSupabaseClient(
@@ -52,6 +53,28 @@ const getCachedComparisonData = unstable_cache(
     return toolSlugs.map((slug) => data.find((tool) => tool.slug === slug)).filter(Boolean);
   },
   ['comparison-data-cache-v3'],
+  { revalidate: 3600 }
+);
+
+const getSuggestedComparisons = unstable_cache(
+  async () => {
+    const supabase = getSupabase();
+    const { data, error } = await supabase
+      .from('tools')
+      .select('name, slug')
+      .eq('is_approved', true)
+      .or(
+        'name.ilike.%chatgpt%,name.ilike.%claude%,name.ilike.%gemini%,name.ilike.%midjourney%,name.ilike.%leonardo%,name.ilike.%ideogram%,name.ilike.%flux%,name.ilike.%cursor%,name.ilike.%copilot%,name.ilike.%windsurf%,name.ilike.%perplexity%,name.ilike.%phind%'
+      )
+      .limit(40);
+
+    if (error) {
+      logger.error('Hazır karşılaştırmalar çekilemedi:', error);
+      return [];
+    }
+    return matchComparePresets(data || []);
+  },
+  ['compare-presets-v1'],
   { revalidate: 3600 }
 );
 
@@ -152,9 +175,10 @@ export default async function ComparePage(props) {
   const tPricing = await getTranslations({ locale, namespace: 'Pricing' });
 
   const toolSlugs = parseToolSlugs(resolvedSearchParams);
-  const [rawCompared, allTools] = await Promise.all([
+  const [rawCompared, allTools, presets] = await Promise.all([
     getCachedComparisonData(toolSlugs),
     getCachedAllToolsForSelect(),
+    getSuggestedComparisons(),
   ]);
 
   const comparedTools = rawCompared.map((tool) => localizeTool(tool, locale));
@@ -206,6 +230,20 @@ export default async function ComparePage(props) {
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
             {t('emptyBody')}
           </p>
+          {presets.length > 0 ? (
+            <div className="mx-auto mt-6 flex max-w-xl flex-wrap justify-center gap-2">
+              {presets.map((preset) => {
+                const href = `/karsilastir?tools=${preset.tools.map((tool) => tool.slug).join(',')}`;
+                return (
+                  <Button key={preset.id} asChild variant="outline" className="glass-button">
+                    <Link href={href} prefetch={false}>
+                      {t(`preset.${preset.id}`)}
+                    </Link>
+                  </Button>
+                );
+              })}
+            </div>
+          ) : null}
         </section>
       ) : null}
 

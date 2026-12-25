@@ -13,11 +13,12 @@ import {
   CarouselPrevious,
 } from '@/components/ui/carousel';
 import ToolIcon from '@/components/ToolIcon';
+import { rankSimilarTools } from '@/lib/similarTools';
 
 async function getSimilarTools(currentTool, labels) {
   const similarToolSelect =
-    'id, name, name_en, slug, description, description_en, link, category_id';
-  const similarToolLimit = 6;
+    'id, name, name_en, slug, description, description_en, link, category_id, is_featured, is_promoted';
+  const similarToolLimit = 48;
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
@@ -42,6 +43,21 @@ async function getSimilarTools(currentTool, labels) {
 
   let { data, error } = await query;
 
+  if (error && /is_featured|is_promoted/.test(error.message || '')) {
+    let fallbackQuery = supabase
+      .from('tools')
+      .select('id, name, name_en, slug, description, description_en, link, category_id')
+      .eq('is_approved', true)
+      .neq('id', currentTool.id)
+      .limit(similarToolLimit);
+    if (currentTool.category_id) {
+      fallbackQuery = fallbackQuery.eq('category_id', currentTool.category_id);
+    }
+    const fallback = await fallbackQuery;
+    data = fallback.data;
+    error = fallback.error;
+  }
+
   if (!error && (!data || data.length === 0) && currentTool.category_id) {
     const fallback = await supabase
       .from('tools')
@@ -59,9 +75,9 @@ async function getSimilarTools(currentTool, labels) {
     return [];
   }
 
-  return (data || []).map((tool) => ({
+  return rankSimilarTools(currentTool, data || [], 6).map((tool) => ({
     ...tool,
-    reason: tool.category_id === currentTool.category_id ? labels.reasonSame : labels.reasonAlt,
+    reason: tool.overlap >= 2 ? labels.reasonOverlap : labels.reasonSame,
   }));
 }
 
@@ -72,7 +88,7 @@ export async function SimilarTools({ currentTool }) {
 
   const similarTools = await getSimilarTools(currentTool, {
     reasonSame: t('similarReasonSame'),
-    reasonAlt: t('similarReasonAlt'),
+    reasonOverlap: t('similarReasonOverlap'),
   });
 
   if (similarTools.length === 0) {
