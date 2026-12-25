@@ -97,7 +97,7 @@ export async function generateMetadata({ params }) {
 
   if (!category) {
     return {
-      title: 'Kategori bulunamadı',
+      title: t('metaNotFound'),
       robots: { index: false, follow: false },
     };
   }

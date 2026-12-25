@@ -980,7 +980,8 @@
     "monthly": "Aylık",
     "yearly": "Yıllık",
     "credits": "Kredi",
-    "oneTime": "Tek seferlik"
+    "oneTime": "Tek seferlik",
+    "oneTimeFull": "Tek seferlik ödeme"
   },
   "ToolEditor": {
     "edit": "Düzenle",
@@ -1451,6 +1452,7 @@
     "breadcrumbHome": "Ana Sayfa",
     "breadcrumbCategories": "Kategoriler",
     "metaTitle": "{name} Yapay Zeka Araçları",
+    "metaNotFound": "Kategori bulunamadı",
     "metaDescription": "{name} kategorisindeki güncel yapay zeka araçlarını keşfedin, özelliklerini inceleyin ve ihtiyacınıza uygun çözümü bulun.",
     "fallbackDescription": "{name} alanındaki araçları karşılaştırın ve işinize en uygun yapay zeka çözümünü keşfedin.",
     "statsTools": "{count} araç",
@@ -1980,6 +1982,14 @@
     "suggestionNote": "Editör notu",
     "openDemo": "Demoyu aç",
     "screenshotAlt": "{name} ekran görüntüsü",
+    "fieldWebsite": "Resmî site",
+    "fieldCategoryNote": "Kategori notu",
+    "fieldPricing": "Fiyatlandırma",
+    "fieldPlatforms": "Platformlar",
+    "fieldDemoUrl": "Demo bağlantısı",
+    "fieldSender": "Gönderen",
+    "fieldSubmittedAt": "Gönderim tarihi",
+    "qualityWarningsLabel": "Veri kalitesi uyarıları",
     "pendingToolsEmpty": "Onay bekleyen araç bulunmuyor.",
     "pendingShowcaseTitle": "Onay bekleyen eserler ({count})",
     "pendingShowcaseEmpty": "Onay bekleyen eser bulunmuyor.",

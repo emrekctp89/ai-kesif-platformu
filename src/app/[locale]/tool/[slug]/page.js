@@ -37,7 +37,7 @@ import { ToolAlternativesTable } from '@/components/ToolAlternativesTable';
 import { ToolFaq, buildToolFaqItems } from '@/components/ToolFaq';
 import ToolIcon from '@/components/ToolIcon';
 import { getTranslations } from 'next-intl/server';
-import { formatPricing } from '@/utils/formatPricing';
+import { formatPlatform, formatPricing } from '@/utils/formatPricing';
 import { getSiteOrigin } from '@/utils/siteUrl';
 import { requireProAccess } from '@/lib/proAccess';
 import { getPublishedPostsForTool } from '@/lib/contentAuthors';
@@ -275,8 +275,9 @@ export default async function ToolPage(props) {
   const LinkHealthIcon = linkHealth.icon;
   const addedDate = formatDate(tool.created_at, locale);
   const updatedDate = formatDate(tool.updated_at, locale);
-  const platforms =
-    Array.isArray(tool.platforms) && tool.platforms.length > 0 ? tool.platforms : ['Web'];
+  const platforms = (
+    Array.isArray(tool.platforms) && tool.platforms.length > 0 ? tool.platforms : ['Web']
+  ).map((platform) => formatPlatform(platform, t('chromeExtension')));
   const ratingDisplay = formatRating(tool.average_rating);
   const pricingLabel = formatPricing(tool.pricing_model, tPricing) || t('pricingUnknown');
   const compareHref = `/karsilastir?tools=${encodeURIComponent(tool.slug)}`;
