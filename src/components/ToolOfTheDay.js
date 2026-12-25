@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Star, Zap } from 'lucide-react'; // Zap ikonu "Günün Aracı" temasını güçlendirir
 import ToolIcon from '@/components/ToolIcon';
 import { TrackedExternalLink } from '@/components/TrackedExternalLink';
+import { formatTagLabel } from '@/lib/tagLocalization';
 
 // Veritabanındaki RPC fonksiyonunu çağıran fonksiyon
 async function getToolOfTheDayData() {
@@ -126,7 +127,7 @@ export async function ToolOfTheDay() {
                           variant="outline"
                           className="hover:bg-accent hover:border-primary transition-all cursor-pointer bg-background/50"
                         >
-                          {tag.name}
+                          {formatTagLabel(tag.name, locale)}
                         </Badge>
                       </Link>
                     ))}

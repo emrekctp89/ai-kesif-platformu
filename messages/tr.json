@@ -771,7 +771,8 @@
   },
   "Tool": {
     "visitSite": "Ziyaret Et",
-    "promoteTool": "Bu Aracı Öne Çıkar"
+    "promoteTool": "Bu Aracı Öne Çıkar",
+    "chromeExtension": "Chrome Uzantısı"
   },
   "ToolLinkReport": {
     "trigger": "Hatalı linki bildir",

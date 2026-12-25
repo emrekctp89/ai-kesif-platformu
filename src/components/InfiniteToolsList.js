@@ -31,6 +31,8 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ToolCardSkeleton } from './ToolCardSkeleton';
+import { formatPlatform } from '@/utils/formatPricing';
+import { formatTagLabel } from '@/lib/tagLocalization';
 import { trackEvent } from '@/utils/analytics';
 // import { ToolPreviewDialog } from './ToolPreviewDialog';
 
@@ -149,7 +151,7 @@ export default function ToolCard({ tool }) {
                   variant="outline"
                   className="hover:bg-accent hover:border-primary transition-colors"
                 >
-                  {tag.name}
+                  {formatTagLabel(tag.name, locale)}
                 </Badge>
               </Link>
             ))}
@@ -172,7 +174,11 @@ export default function ToolCard({ tool }) {
             {/* platform ikonları */}
             {tool.platforms &&
               tool.platforms.slice(0, 3).map((platform) => (
-                <span key={platform} title={platform} aria-label={platform}>
+                <span
+                  key={platform}
+                  title={formatPlatform(platform, t('platformChromeExt'))}
+                  aria-label={formatPlatform(platform, t('platformChromeExt'))}
+                >
                   {platformIcons[platform] || <Eye className="w-4 h-4" />}
                 </span>
               ))}

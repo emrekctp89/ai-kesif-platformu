@@ -2,6 +2,7 @@
 
 import { useLocale } from 'next-intl';
 import { getCategoryLabel } from '@/lib/categoryLocalization';
+import { formatTagLabel } from '@/lib/tagLocalization';
 
 import * as React from 'react';
 import {
@@ -87,7 +88,7 @@ export function ToolPreviewDialog({ tool, isOpen, onClose }) {
               <div className="flex flex-wrap gap-2">
                 {toolData.tags.map((tag) => (
                   <Badge key={tag.id} variant="outline">
-                    {tag.name}
+                    {formatTagLabel(tag.name, locale)}
                   </Badge>
                 ))}
               </div>

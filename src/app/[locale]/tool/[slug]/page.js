@@ -38,6 +38,7 @@ import { ToolFaq, buildToolFaqItems } from '@/components/ToolFaq';
 import ToolIcon from '@/components/ToolIcon';
 import { getTranslations } from 'next-intl/server';
 import { formatPlatform, formatPricing } from '@/utils/formatPricing';
+import { formatTagLabel } from '@/lib/tagLocalization';
 import { getSiteOrigin } from '@/utils/siteUrl';
 import { requireProAccess } from '@/lib/proAccess';
 import { getPublishedPostsForTool } from '@/lib/contentAuthors';
@@ -564,7 +565,7 @@ export default async function ToolPage(props) {
                             variant="outline"
                             className="bg-background/50 transition-colors hover:border-primary hover:bg-primary/5"
                           >
-                            #{tag.name}
+                            #{formatTagLabel(tag.name, locale).replace(/^#+/, '')}
                           </Badge>
                         </Link>
                       ))}
