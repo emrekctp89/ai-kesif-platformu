@@ -75,7 +75,9 @@ import {
   isLikelyEnglishDescription,
   normalizeToolLink,
 } from '@/lib/toolQuality';
+import { getCategoryLabel } from '@/lib/categoryLocalization';
 import { buildKasifQualityStats, formatKasifGoalLabel, isKasifIssueInteraction } from '@/lib/kasif';
+import { formatPlatform, formatPricing } from '@/utils/formatPricing';
 
 function getQualityPriority(issues, duplicateNameCount, duplicateLinkCount) {
   if (issues.some((issue) => issue.key === 'link-invalid')) return 'high';
@@ -234,6 +236,8 @@ function getCanonicalScore(tool) {
 
 function PendingToolCard({ tool, categories, allTags, hasDuplicateLink }) {
   const t = useTranslations('AdminClient');
+  const tSubmit = useTranslations('Submit');
+  const tPricing = useTranslations('Pricing');
   const locale = useLocale();
   const router = useRouter();
   const [isPending, startTransition] = React.useTransition();
@@ -244,6 +248,11 @@ function PendingToolCard({ tool, categories, allTags, hasDuplicateLink }) {
     !tool.slug ? t('warnNoSlug') : null,
     hasDuplicateLink ? t('warnDupLink') : null,
   ].filter(Boolean);
+  const categoryLabel = getCategoryLabel(tool.categories, locale) || t('uncategorized');
+  const pricingLabel = formatPricing(tool.pricing_model, tPricing);
+  const platformLabels = (Array.isArray(tool.platforms) ? tool.platforms : [])
+    .map((platform) => formatPlatform(String(platform || '').trim(), tSubmit('chromeExtension')))
+    .filter(Boolean);
 
   const runAction = (action, successFallback) => {
     const formData = new FormData();
@@ -266,7 +275,7 @@ function PendingToolCard({ tool, categories, allTags, hasDuplicateLink }) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-lg font-semibold">{tool.name}</h3>
-            <Badge variant="outline">{tool.categories?.name || t('uncategorized')}</Badge>
+            <Badge variant="outline">{categoryLabel}</Badge>
             {qualityWarnings.length === 0 && (
               <Badge className="bg-emerald-600 hover:bg-emerald-600">{t('readyForReview')}</Badge>
             )}
@@ -275,6 +284,73 @@ function PendingToolCard({ tool, categories, allTags, hasDuplicateLink }) {
           <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-muted-foreground">
             {tool.description || t('noDescription')}
           </p>
+
+          <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+            {tool.link ? (
+              <div className="min-w-0 sm:col-span-2">
+                <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  {t('fieldWebsite')}
+                </dt>
+                <dd className="mt-1 truncate">
+                  <a
+                    href={tool.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary underline-offset-4 hover:underline"
+                  >
+                    {tool.link}
+                  </a>
+                </dd>
+              </div>
+            ) : null}
+            {tool.category_note ? (
+              <div className="min-w-0 sm:col-span-2">
+                <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  {t('fieldCategoryNote')}
+                </dt>
+                <dd className="mt-1 whitespace-pre-wrap leading-6">{tool.category_note}</dd>
+              </div>
+            ) : null}
+            {pricingLabel ? (
+              <div>
+                <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  {t('fieldPricing')}
+                </dt>
+                <dd className="mt-1">{pricingLabel}</dd>
+              </div>
+            ) : null}
+            {platformLabels.length > 0 ? (
+              <div>
+                <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  {t('fieldPlatforms')}
+                </dt>
+                <dd className="mt-1 flex flex-wrap gap-1.5">
+                  {platformLabels.map((platform) => (
+                    <Badge key={platform} variant="secondary">
+                      {platform}
+                    </Badge>
+                  ))}
+                </dd>
+              </div>
+            ) : null}
+            {tool.demo_url ? (
+              <div className="min-w-0 sm:col-span-2">
+                <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  {t('fieldDemoUrl')}
+                </dt>
+                <dd className="mt-1 truncate">
+                  <a
+                    href={tool.demo_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary underline-offset-4 hover:underline"
+                  >
+                    {tool.demo_url}
+                  </a>
+                </dd>
+              </div>
+            ) : null}
+          </dl>
 
           {tool.suggestion_note ? (
             <p className="mt-3 rounded-lg bg-muted px-3 py-2 text-sm leading-6">
@@ -303,12 +379,12 @@ function PendingToolCard({ tool, categories, allTags, hasDuplicateLink }) {
           <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
             <div className="flex items-center gap-2 text-muted-foreground">
               <Mail aria-hidden="true" className="h-4 w-4 shrink-0" />
-              <dt className="sr-only">Gönderen</dt>
+              <dt className="sr-only">{t('fieldSender')}</dt>
               <dd className="truncate">{tool.suggester_email || t('unknownSender')}</dd>
             </div>
             <div className="flex items-center gap-2 text-muted-foreground">
               <CalendarDays aria-hidden="true" className="h-4 w-4 shrink-0" />
-              <dt className="sr-only">Gönderim tarihi</dt>
+              <dt className="sr-only">{t('fieldSubmittedAt')}</dt>
               <dd>
                 {tool.created_at
                   ? new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : 'tr-TR', {
@@ -322,7 +398,7 @@ function PendingToolCard({ tool, categories, allTags, hasDuplicateLink }) {
           </dl>
 
           {qualityWarnings.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-2" aria-label="Veri kalitesi uyarıları">
+            <div className="mt-4 flex flex-wrap gap-2" aria-label={t('qualityWarningsLabel')}>
               {qualityWarnings.map((warning) => (
                 <Badge
                   key={warning}

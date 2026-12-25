@@ -980,7 +980,8 @@
     "monthly": "Monthly",
     "yearly": "Yearly",
     "credits": "Credits",
-    "oneTime": "One-time payment"
+    "oneTime": "One-time payment",
+    "oneTimeFull": "One-time payment"
   },
   "ToolEditor": {
     "edit": "Edit",
@@ -1451,6 +1452,7 @@
     "breadcrumbHome": "Home",
     "breadcrumbCategories": "Categories",
     "metaTitle": "{name} AI Tools",
+    "metaNotFound": "Category not found",
     "metaDescription": "Discover current AI tools in the {name} category, review features, and find the right fit.",
     "fallbackDescription": "Compare tools in {name} and find the best AI solution for your work.",
     "statsTools": "{count} tools",
@@ -1980,6 +1982,14 @@
     "suggestionNote": "Note from suggester",
     "openDemo": "Open demo",
     "screenshotAlt": "Screenshot of {name}",
+    "fieldWebsite": "Official website",
+    "fieldCategoryNote": "Category note",
+    "fieldPricing": "Pricing",
+    "fieldPlatforms": "Platforms",
+    "fieldDemoUrl": "Demo link",
+    "fieldSender": "Submitted by",
+    "fieldSubmittedAt": "Submitted at",
+    "qualityWarningsLabel": "Data quality warnings",
     "pendingToolsEmpty": "No tools waiting for approval.",
     "pendingShowcaseTitle": "Pending showcase items ({count})",
     "pendingShowcaseEmpty": "No showcase items waiting for approval.",

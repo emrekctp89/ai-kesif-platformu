@@ -1,24 +1,40 @@
+const EXACT_PRICING = {
+  Ücretsiz: 'free',
+  Freemium: 'freemium',
+  Abonelik: 'subscription',
+  'Tek Seferlik Ödeme': 'oneTimeFull',
+};
+
+const PRICING_REPLACEMENTS = [
+  ['Tek Seferlik Ödeme', 'oneTimeFull'],
+  ['Tek Seferlik', 'oneTime'],
+  ['Ücretsiz', 'free'],
+  ['Freemium', 'freemium'],
+  ['Abonelik', 'subscription'],
+  ['Aylık', 'monthly'],
+  ['Yıllık', 'yearly'],
+  ['Kredi', 'credits'],
+  ['Ücretli', 'paid'],
+];
+
 export function formatPricing(pricingString, t) {
   if (!pricingString) return null;
 
-  let formatted = pricingString;
+  const exact = EXACT_PRICING[String(pricingString).trim()];
+  if (exact) return t(exact);
 
-  // Replace known Turkish pricing words with translations
-  const replacements = {
-    Ücretsiz: t('free'),
-    Aylık: t('monthly'),
-    Yıllık: t('yearly'),
-    'Tek Seferlik': t('oneTime'),
-    Kredi: t('credits'),
-    Ücretli: t('paid'),
-  };
-
-  Object.entries(replacements).forEach(([trWord, enWord]) => {
-    // Basic string replace, assuming the format is usually like "Aylık $20" or "Ücretsiz"
-    if (enWord) {
-      formatted = formatted.replace(new RegExp(trWord, 'gi'), enWord);
+  let formatted = String(pricingString);
+  PRICING_REPLACEMENTS.forEach(([source, key]) => {
+    const label = t(key);
+    if (label) {
+      formatted = formatted.replace(new RegExp(source, 'gi'), label);
     }
   });
 
   return formatted;
+}
+
+export function formatPlatform(platform, chromeLabel) {
+  if (platform === 'Chrome Uzantısı') return chromeLabel || platform;
+  return platform;
 }
