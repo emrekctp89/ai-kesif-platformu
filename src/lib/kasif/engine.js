@@ -36,6 +36,10 @@ function pricingLabel(record, locale = 'tr') {
   return record.pricing_type || record.pricing_model;
 }
 
+export function formatKasifPricing(record, locale = 'tr') {
+  return pricingLabel(record, locale);
+}
+
 const SHARED_TOOL_HOSTS = new Set([
   'apps.apple.com',
   'chrome.google.com',

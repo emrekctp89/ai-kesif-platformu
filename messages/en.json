@@ -807,7 +807,11 @@
     "resultsDescription": "Ranked for your request: “{prompt}”",
     "resultPosition": "Recommendation {number}",
     "viewDetails": "View details",
-    "reset": "Describe a new goal"
+    "reset": "Describe a new goal",
+    "rating": "{rating} / 5",
+    "ratingCount": "{count} votes",
+    "platformsLabel": "Platforms",
+    "compare": "Compare these recommendations"
   },
   "ToolDetail": {
     "proLoginRequired": "Sign in to view this Pro tool's details.",

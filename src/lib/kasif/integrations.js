@@ -1,6 +1,12 @@
 import 'server-only';
 
-import { answerQuestion, formatKasifReasons, rankTools, understandConversation } from './engine';
+import {
+  answerQuestion,
+  formatKasifPricing,
+  formatKasifReasons,
+  rankTools,
+  understandConversation,
+} from './engine';
 import { assertKasifEnabled } from './config';
 import { groundModelResponse, NO_INFORMATION_ANSWER } from './grounding';
 import { retrievePlatformContext } from './retrieval';
@@ -27,6 +33,33 @@ function recommendationReason(record, reasons, locale = 'tr') {
   ).slice(0, 220);
 }
 
+function toRecommendationCard(record, reasons, score, locale) {
+  const rating = Number(record.average_rating);
+  const votes = Number(record.total_ratings);
+  const platforms = Array.isArray(record.platforms)
+    ? record.platforms
+        .map((item) => cleanText(item))
+        .filter(Boolean)
+        .slice(0, 4)
+    : [];
+
+  return {
+    name: record.name,
+    slug: record.slug,
+    reason: recommendationReason(record, reasons, locale),
+    reasonCodes: reasons,
+    reasonLabels: formatKasifReasons(reasons, locale),
+    score,
+    pricingModel: cleanText(record.pricing_model || record.pricing_type) || null,
+    pricingLabel: formatKasifPricing(record, locale),
+    category: cleanText(record.category?.name || record.category_name) || null,
+    platforms,
+    averageRating: Number.isFinite(rating) && rating > 0 ? Math.round(rating * 10) / 10 : null,
+    totalRatings: Number.isFinite(votes) && votes > 0 ? votes : 0,
+    tier: record.tier || null,
+  };
+}
+
 function buildWorkmindQuestion(step) {
   return [step?.goal, step?.label, step?.description, step?.categorySlug]
     .map((value) => cleanText(value).replace(/[.?!,:;]+$/, ''))
@@ -43,12 +76,9 @@ export async function getKasifRecommendations(question, history = [], limit = 3,
 
   return {
     intent,
-    recommendations: ranked.map(({ record, reasons, score }) => ({
-      name: record.name,
-      slug: record.slug,
-      reason: recommendationReason(record, reasons, locale),
-      score,
-    })),
+    recommendations: ranked.map(({ record, reasons, score }) =>
+      toRecommendationCard(record, reasons, score, locale)
+    ),
   };
 }
 

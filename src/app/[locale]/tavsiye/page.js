@@ -4,7 +4,15 @@ import { useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import toast from 'react-hot-toast';
-import { ArrowRight, CheckCircle2, LoaderCircle, Search, Sparkles } from 'lucide-react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  GitCompareArrows,
+  LoaderCircle,
+  Search,
+  Sparkles,
+  Star,
+} from 'lucide-react';
 
 import { getAiRecommendation } from '@/app/actions';
 import { Button } from '@/components/ui/button';
@@ -37,10 +45,10 @@ export default function RecommendationPage() {
 
     startTransition(async () => {
       try {
-        const result = await getAiRecommendation(userPrompt);
+        const result = await getAiRecommendation(userPrompt, locale);
 
         if (!result.success) {
-          toast.error(t('requestError'));
+          toast.error(result.error || t('requestError'));
           setRecommendations([]);
           return;
         }
@@ -204,9 +212,41 @@ export default function RecommendationPage() {
                       {t('resultPosition', { number: index + 1 })}
                     </p>
                     <CardTitle className="text-xl">{tool.name}</CardTitle>
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {tool.category ? (
+                        <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-foreground">
+                          {tool.category}
+                        </span>
+                      ) : null}
+                      {tool.pricingLabel ? (
+                        <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
+                          {tool.pricingLabel}
+                        </span>
+                      ) : null}
+                    </div>
                   </CardHeader>
                   <CardContent className="flex flex-1 flex-col">
+                    {tool.averageRating ? (
+                      <p className="mb-3 flex items-center gap-1.5 text-sm font-medium text-foreground">
+                        <Star
+                          aria-hidden="true"
+                          className="h-4 w-4 fill-amber-400 text-amber-500"
+                        />
+                        <span>{t('rating', { rating: tool.averageRating })}</span>
+                        {tool.totalRatings ? (
+                          <span className="font-normal text-muted-foreground">
+                            · {t('ratingCount', { count: tool.totalRatings })}
+                          </span>
+                        ) : null}
+                      </p>
+                    ) : null}
                     <p className="text-sm leading-6 text-muted-foreground">{tool.reason}</p>
+                    {Array.isArray(tool.platforms) && tool.platforms.length > 0 ? (
+                      <p className="mt-3 text-xs text-muted-foreground">
+                        <span className="font-semibold">{t('platformsLabel')}: </span>
+                        {tool.platforms.join(', ')}
+                      </p>
+                    ) : null}
                     <Button asChild className="mt-6 w-full">
                       <Link
                         href={`/${locale}/tool/${tool.slug}`}
@@ -226,6 +266,27 @@ export default function RecommendationPage() {
                 </Card>
               ))}
             </div>
+
+            {recommendations.length > 1 ? (
+              <div className="mt-5 text-center">
+                <Button asChild variant="secondary">
+                  <Link
+                    href={`/${locale}/karsilastir?tools=${recommendations
+                      .map((tool) => encodeURIComponent(tool.slug))
+                      .join(',')}`}
+                    prefetch={false}
+                    onClick={() =>
+                      trackEvent('recommendation_compare_click', {
+                        result_count: recommendations.length,
+                      })
+                    }
+                  >
+                    <GitCompareArrows aria-hidden="true" className="mr-2 h-4 w-4" />
+                    {t('compare')}
+                  </Link>
+                </Button>
+              </div>
+            ) : null}
 
             <div className="mt-6 text-center">
               <Button

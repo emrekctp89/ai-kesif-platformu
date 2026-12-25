@@ -27,6 +27,10 @@ const toolRecords = [
     slug: 'slayt-free',
     description: 'Sunum ve slayt oluşturur',
     pricing_model: 'freemium',
+    category: { name: 'Sunum' },
+    platforms: ['Web', ''],
+    average_rating: 4.62,
+    total_ratings: 12,
   },
 ];
 
@@ -45,7 +49,26 @@ describe('Kâşif site integrations', () => {
     expect(result.recommendations[0].reason).toContain('uygun');
     expect(result.recommendations[0].reason).toContain('ücretsiz veya ücretsiz planlı');
     expect(result.recommendations[0].reason).not.toContain('free-plan');
+    expect(result.recommendations[0]).toEqual(
+      expect.objectContaining({
+        pricingLabel: 'Freemium',
+        pricingModel: 'freemium',
+        category: 'Sunum',
+        platforms: ['Web'],
+        averageRating: 4.6,
+        totalRatings: 12,
+        reasonCodes: expect.arrayContaining(['free-plan']),
+      })
+    );
     expect(assertKasifEnabled).toHaveBeenCalledTimes(1);
+  });
+
+  it('İngilizce tavsiye kartında fiyat ve gerekçe etiketlerini yerelleştirir', async () => {
+    const result = await getKasifRecommendations('Recommend a free presentation tool', [], 3, 'en');
+
+    expect(result.recommendations[0].reason).toContain('free or offers a free plan');
+    expect(result.recommendations[0].pricingLabel).toBe('Freemium');
+    expect(result.recommendations[0].reasonLabels.join(' ')).not.toMatch(/ücretsiz|uygun/);
   });
 
   it('konsiyerj için grounded cevap ve tıklanabilir araç kaynağı döndürür', async () => {

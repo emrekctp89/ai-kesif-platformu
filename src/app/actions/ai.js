@@ -45,9 +45,35 @@ async function getAllToolsForAI() {
   return data;
 }
 
-export async function getAiRecommendation(userPrompt) {
+const RECOMMENDATION_COPY = {
+  tr: {
+    rate: (seconds) => `Çok sık tavsiye istediniz. ${seconds} saniye sonra tekrar deneyin.`,
+    length: 'İhtiyacınızı 10–800 karakter arasında anlatın.',
+    empty: 'İsteğinize uygun doğrulanmış araç bulunamadı.',
+    disabled: 'Kâşif şu anda etkin değil.',
+    failed: 'Kâşif tavsiye üretirken beklenmedik bir hata oluştu.',
+  },
+  en: {
+    rate: (seconds) => `Too many recommendation requests. Try again in ${seconds} seconds.`,
+    length: 'Describe what you need in 10–800 characters.',
+    empty: 'No verified tool matched this request.',
+    disabled: 'Kâşif is currently unavailable.',
+    failed: 'Something went wrong while building recommendations.',
+  },
+};
+
+function recommendationLocale(locale) {
+  return String(locale || 'tr')
+    .toLowerCase()
+    .startsWith('en')
+    ? 'en'
+    : 'tr';
+}
+
+export async function getAiRecommendation(userPrompt, locale = 'tr') {
   'use server';
 
+  const copy = RECOMMENDATION_COPY[recommendationLocale(locale)];
   const rateLimit = await enforceRateLimit('ai-recommendation', {
     limit: 8,
     windowMs: 10 * 60 * 1000,
@@ -55,27 +81,32 @@ export async function getAiRecommendation(userPrompt) {
   if (!rateLimit.allowed) {
     return {
       success: false,
-      error: `Çok sık tavsiye istediniz. ${rateLimit.retryAfterSeconds} saniye sonra tekrar deneyin.`,
+      error: copy.rate(rateLimit.retryAfterSeconds),
     };
   }
 
   const normalizedPrompt = String(userPrompt || '').trim();
   if (normalizedPrompt.length < 10 || normalizedPrompt.length > 800) {
-    return { success: false, error: 'İhtiyacınızı 10–800 karakter arasında anlatın.' };
+    return { success: false, error: copy.length };
   }
 
   try {
-    const { recommendations } = await getKasifRecommendations(normalizedPrompt);
+    const { recommendations } = await getKasifRecommendations(
+      normalizedPrompt,
+      [],
+      3,
+      recommendationLocale(locale)
+    );
     if (!recommendations.length) {
-      return { success: false, error: 'İsteğinize uygun doğrulanmış araç bulunamadı.' };
+      return { success: false, error: copy.empty };
     }
     return { success: true, data: recommendations };
   } catch (error) {
     logger.error('Kâşif tavsiye entegrasyonu hatası:', error);
     if (isKasifDisabled(error)) {
-      return { success: false, error: 'Kâşif şu anda etkin değil.' };
+      return { success: false, error: copy.disabled };
     }
-    return { success: false, error: 'Kâşif tavsiye üretirken beklenmedik bir hata oluştu.' };
+    return { success: false, error: copy.failed };
   }
 }
 

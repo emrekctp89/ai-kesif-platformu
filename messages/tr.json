@@ -807,7 +807,11 @@
     "resultsDescription": "“{prompt}” ihtiyacına göre sıralandı.",
     "resultPosition": "{number}. öneri",
     "viewDetails": "Detayları incele",
-    "reset": "Yeni bir ihtiyaç yaz"
+    "reset": "Yeni bir ihtiyaç yaz",
+    "rating": "{rating} / 5",
+    "ratingCount": "{count} oy",
+    "platformsLabel": "Platformlar",
+    "compare": "Bu önerileri karşılaştır"
   },
   "ToolDetail": {
     "proLoginRequired": "Bu Pro aracın detaylarını görmek için giriş yapmalısınız.",
