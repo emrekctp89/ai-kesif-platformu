@@ -41,6 +41,11 @@ function toHeaderSafeOrigin(raw) {
 export async function middleware(request) {
   // 1b. Supabase PKCE sometimes returns `?code=` on Site URL root.
   const { pathname, searchParams } = request.nextUrl;
+  if (pathname === '/kategori/gorsel-video' || pathname === '/en/kategori/gorsel-video') {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname.replace('/kategori/gorsel-video', '/kategori/gorsel-uretim');
+    return NextResponse.redirect(url, 308);
+  }
   const authCode = searchParams.get('code');
   if (authCode && (pathname === '/' || pathname === '/en' || pathname === '/tr')) {
     const url = request.nextUrl.clone();
