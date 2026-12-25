@@ -10,7 +10,7 @@ export async function generateMetadata({ params }) {
     path: locale === 'en' ? '/en/login' : '/login',
     locale,
   });
-  return { ...meta, title: { absolute: meta.title } };
+  return meta;
 }
 
 export default function LoginLayout({ children }) {

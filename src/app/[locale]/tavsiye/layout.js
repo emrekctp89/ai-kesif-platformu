@@ -10,7 +10,7 @@ export async function generateMetadata({ params }) {
     path: locale === 'en' ? '/en/tavsiye' : '/tavsiye',
     locale,
   });
-  return { ...meta, title: { absolute: meta.title } };
+  return meta;
 }
 
 export default function RecommendationLayout({ children }) {

@@ -601,9 +601,7 @@ function ApprovalQueueTab({
       <Card className="glass-panel border-border/50">
         <CardHeader>
           <CardTitle>{t('pendingToolsTitle', { count: unapprovedTools.length })}</CardTitle>
-          <CardDescription>
-            Siteyi ve veri kalitesi uyarılarını inceleyin; gerekirse düzenledikten sonra onaylayın.
-          </CardDescription>
+          <CardDescription>{t('pendingToolsHint')}</CardDescription>
         </CardHeader>
         <CardContent>
           {unapprovedTools.length > 0 ? (

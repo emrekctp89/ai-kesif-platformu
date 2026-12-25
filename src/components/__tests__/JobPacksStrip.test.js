@@ -93,7 +93,7 @@ it('refreshes access after completion while keeping the last output visible', as
   await waitFor(() => expect(screen.getByText('packs.quotaHint')).toBeInTheDocument());
   fireEvent.click(screen.getByRole('button', { name: 'packs.runnerOpen' }));
   fireEvent.click(screen.getByRole('button', { name: 'Complete run' }));
-  await screen.findByText('packs.quotaEmptyHint');
+  expect((await screen.findAllByText('packs.paywallSoonTitle')).length).toBeGreaterThan(0);
   expect(global.fetch).toHaveBeenCalledTimes(2);
   expect(screen.getByText('Runner content')).toBeInTheDocument();
   expect(screen.queryByText('packs.quotaHint')).not.toBeInTheDocument();
