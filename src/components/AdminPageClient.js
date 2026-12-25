@@ -276,6 +276,30 @@ function PendingToolCard({ tool, categories, allTags, hasDuplicateLink }) {
             {tool.description || t('noDescription')}
           </p>
 
+          {tool.suggestion_note ? (
+            <p className="mt-3 rounded-lg bg-muted px-3 py-2 text-sm leading-6">
+              <span className="font-semibold">{t('suggestionNote')}: </span>
+              {tool.suggestion_note}
+            </p>
+          ) : null}
+
+          {tool.screenshot_url ? (
+            <a
+              href={tool.screenshot_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 block"
+            >
+              <Image
+                src={tool.screenshot_url}
+                alt={t('screenshotAlt', { name: tool.name })}
+                width={640}
+                height={360}
+                className="max-h-48 w-full rounded-lg border object-contain bg-muted"
+              />
+            </a>
+          ) : null}
+
           <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
             <div className="flex items-center gap-2 text-muted-foreground">
               <Mail aria-hidden="true" className="h-4 w-4 shrink-0" />
@@ -318,6 +342,14 @@ function PendingToolCard({ tool, categories, allTags, hasDuplicateLink }) {
             <Button asChild variant="outline" size="sm">
               <a href={tool.link} target="_blank" rel="noopener noreferrer">
                 {t('openSite')}
+                <ExternalLink aria-hidden="true" className="ml-2 h-4 w-4" />
+              </a>
+            </Button>
+          )}
+          {tool.demo_url && (
+            <Button asChild variant="outline" size="sm">
+              <a href={tool.demo_url} target="_blank" rel="noopener noreferrer">
+                {t('openDemo')}
                 <ExternalLink aria-hidden="true" className="ml-2 h-4 w-4" />
               </a>
             </Button>

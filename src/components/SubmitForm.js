@@ -4,9 +4,10 @@ import { useLocale } from 'next-intl';
 import { getCategoryLabel } from '@/lib/categoryLocalization';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { useFormStatus } from 'react-dom';
 import { useTranslations } from 'next-intl';
-import { CheckCircle2, LoaderCircle, Send, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, ImagePlus, LoaderCircle, Send, ShieldCheck } from 'lucide-react';
 
 import { submitTool } from '@/app/actions';
 import { Button } from './ui/button';
@@ -60,9 +61,19 @@ export default function SubmitForm({ categories, user }) {
   const [startedAt] = useState(() => Date.now());
   const [categoryId, setCategoryId] = useState('');
   const [selectedPlatforms, setSelectedPlatforms] = useState(new Set());
+  const [screenshotPreview, setScreenshotPreview] = useState('');
+  const [noteLength, setNoteLength] = useState(0);
 
   const selectedCategory = categories.find((category) => category.id === categoryId);
   const isOtherCategory = selectedCategory?.slug === OTHER_CATEGORY_SLUG;
+
+  const onScreenshotChange = (event) => {
+    const file = event.target.files?.[0];
+    setScreenshotPreview((current) => {
+      if (current) URL.revokeObjectURL(current);
+      return file ? URL.createObjectURL(file) : '';
+    });
+  };
 
   return (
     <form action={submitTool} className="space-y-6 rounded-xl border bg-card p-5 shadow-sm sm:p-7">
@@ -215,6 +226,71 @@ export default function SubmitForm({ categories, user }) {
               </div>
             ))}
           </div>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="screenshot">{t('screenshotLabel')}</Label>
+          <Input
+            id="screenshot"
+            name="screenshot"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            onChange={onScreenshotChange}
+            aria-describedby="screenshot-help"
+          />
+          <p id="screenshot-help" className="text-xs text-muted-foreground">
+            {t('screenshotHelp')}
+          </p>
+          {screenshotPreview ? (
+            <Image
+              src={screenshotPreview}
+              alt={t('screenshotPreviewAlt')}
+              width={960}
+              height={540}
+              unoptimized
+              className="mt-2 max-h-48 w-full rounded-lg border bg-muted object-contain"
+            />
+          ) : (
+            <p className="flex items-center gap-2 text-xs text-muted-foreground">
+              <ImagePlus aria-hidden="true" className="h-4 w-4" />
+              {t('screenshotEmpty')}
+            </p>
+          )}
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="demo_url">{t('demoLabel')}</Label>
+          <Input
+            id="demo_url"
+            name="demo_url"
+            type="url"
+            maxLength={500}
+            inputMode="url"
+            placeholder={t('demoPlaceholder')}
+            aria-describedby="demo-help"
+          />
+          <p id="demo-help" className="text-xs text-muted-foreground">
+            {t('demoHelp')}
+          </p>
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-3">
+            <Label htmlFor="suggestion_note">{t('noteLabel')}</Label>
+            <span className="text-xs text-muted-foreground">{noteLength}/280</span>
+          </div>
+          <Textarea
+            id="suggestion_note"
+            name="suggestion_note"
+            maxLength={280}
+            onChange={(event) => setNoteLength(event.target.value.length)}
+            placeholder={t('notePlaceholder')}
+            className="min-h-[90px] resize-y"
+            aria-describedby="note-help"
+          />
+          <p id="note-help" className="text-xs text-muted-foreground">
+            {t('noteHelp')}
+          </p>
         </div>
       </div>
 
