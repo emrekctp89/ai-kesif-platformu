@@ -17,6 +17,7 @@ import { NewsletterSignup } from '@/components/NewsletterSignup';
 import {
   ArrowRight,
   Code2,
+  Gift,
   ImageIcon,
   LayoutGrid,
   Megaphone,
@@ -27,7 +28,8 @@ import {
 import { ReceiptSocialProofStrip } from '@/components/kasif/ReceiptSocialProofStrip';
 
 const quickStartDefs = [
-  { labelKey: 'goalVisual', icon: ImageIcon, comingSoon: true },
+  { href: '/kategori/gorsel-uretim', labelKey: 'goalVisual', icon: ImageIcon },
+  { href: '/?pricing=Ücretsiz', labelKey: 'goalFree', icon: Gift },
   { href: '/kategori/pazarlama', labelKey: 'goalMarketing', icon: Megaphone },
   { href: '/kategori/kod-yazilim', labelKey: 'goalCode', icon: Code2 },
   { href: '/kategori/otomasyon-ajan', labelKey: 'goalAutomation', icon: Sparkles },
