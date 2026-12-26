@@ -267,6 +267,11 @@ function PendingToolCard({ tool, categories, allTags, hasDuplicateLink }) {
       }
       toast.success(result?.success || successFallback);
       if (result?.mailStatus === 'sent') toast.success(t('mailBotToastSent'));
+      else if (
+        result?.mailStatus === 'failed' &&
+        String(result.mailReason || '').startsWith('resend_')
+      )
+        toast.error(t('mailBotToastResend'));
       else if (result?.mailStatus === 'failed') toast.error(t('mailBotToastFailed'));
       else if (result?.mailStatus === 'paused') toast(t('mailBotToastPaused'));
       else if (result?.mailReason === 'internal_sender') toast(t('mailBotToastInternal'));

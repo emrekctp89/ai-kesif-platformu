@@ -4,9 +4,20 @@ import {
   decisionUserNote,
   nextApprovalMailBotState,
   parseApprovalMailBotState,
+  resolveResendFrom,
 } from '../../src/lib/approvalMailBot';
 
 describe('approval mail bot', () => {
+  test('uses a verified Resend domain and refuses Gmail or the sandbox sender', () => {
+    expect(resolveResendFrom('AI Keşif <noreply@aikesif.com>')).toEqual({
+      ok: true,
+      from: 'Emre Kocatepe <noreply@aikesif.com>',
+    });
+    expect(resolveResendFrom('emrekocatepe740@gmail.com').reason).toBe('resend_from_unverified');
+    expect(resolveResendFrom('onboarding@resend.dev').reason).toBe('resend_sandbox');
+    expect(resolveResendFrom('').reason).toBe('resend_from_missing');
+  });
+
   test('sends only to real suggester addresses', () => {
     expect(classifyRecipient('editor@example.com')).toEqual({
       ok: true,
