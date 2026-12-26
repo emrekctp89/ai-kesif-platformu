@@ -20,42 +20,85 @@ export function classifyRecipient(email) {
 
 function escapeHtml(value) {
   return String(value || '')
-    .replaceAll('&', '&')
-    .replaceAll('<', '<')
-    .replaceAll('>', '>')
-    .replaceAll('"', '"');
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+export const APPROVAL_MAIL_REPLY_TO = 'emrekocatepe740@gmail.com';
+
+function letterHtml(blocks) {
+  const body = blocks
+    .map((block) => {
+      if (block && typeof block === 'object' && block.href) {
+        return `<p style="margin:0 0 16px"><a href="${escapeHtml(block.href)}">${escapeHtml(block.label)}</a></p>`;
+      }
+      return `<p style="margin:0 0 16px">${block}</p>`;
+    })
+    .join('\n');
+  return `<div style="font-family:sans-serif;font-size:15px;line-height:1.6;color:#111">\n${body}\n<p style="margin:0">Best regards,<br>Emre Kocatepe<br>Admin, AI Keşif Platformu</p>\n</div>`;
 }
 
 export function buildApprovalMail({ decision, toolName, toolUrl, submitUrl }) {
-  const name = escapeHtml(toolName || 'AI aracı');
   const approved = decision === 'approved';
-  const actionUrl = approved ? toolUrl : submitUrl;
+  const safeName = String(toolName || '')
+    .replace(/[\r\n]+/g, ' ')
+    .trim();
   const subject = approved
-    ? `Aracınız yayında: ${toolName}`
-    : `Araç öneriniz yayınlanmadı: ${toolName}`;
-  const title = approved ? 'Öneriniz onaylandı' : 'Öneriniz bu turda yayınlanmadı';
-  const tr = approved
-    ? `<strong>${name}</strong> katalogda yayında. İncelemek için bağlantıyı açabilirsiniz.`
-    : `<strong>${name}</strong> bu turda kataloga alınmadı. Bilgileri güncelleyip yeniden önerebilirsiniz.`;
-  const en = approved
-    ? `<strong>${name}</strong> is now live in the catalog.`
-    : `<strong>${name}</strong> was not published this round. You can update the details and submit it again.`;
-  const cta = approved ? 'Aracı aç · Open the tool' : 'Yeniden öner · Submit again';
+    ? `Your tool recommendation has been approved${safeName ? `: ${safeName}` : ''}`
+    : `Your tool recommendation was not published${safeName ? `: ${safeName}` : ''}`;
 
-  const html = `
-    <div style="font-family:sans-serif;padding:20px;max-width:560px;margin:0 auto;color:#111">
-      <p style="font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#4f46e5;margin:0 0 8px">AI Keşif</p>
-      <h1 style="font-size:20px;margin:0 0 12px">${title}</h1>
-      <p style="line-height:1.55;color:#333">${tr}</p>
-      <p style="line-height:1.55;color:#555">${en}</p>
-      <p style="margin:24px 0">
-        <a href="${escapeHtml(actionUrl)}" style="display:inline-block;padding:12px 20px;background:#4f46e5;color:#fff;text-decoration:none;border-radius:10px;font-weight:600">${cta}</a>
-      </p>
-      <p style="font-size:12px;color:#777">Bu mesajı onay görevlisi bot gönderdi. Yanıtınız editöre iletilir.</p>
-    </div>
-  `.trim();
+  if (approved) {
+    return {
+      subject,
+      text: [
+        'Hello,',
+        '',
+        'Great news! Your tool recommendation has been reviewed and approved.',
+        '',
+        'The tool you submitted has now been published on the AI Keşif Platform and is available in our Tools section for users to discover and explore.',
+        '',
+        `Your Tool in Ai Keşif: ${toolUrl}`,
+        '',
+        'Thank you for contributing to our platform and helping us grow our AI tool ecosystem. We truly appreciate your contribution!',
+        '',
+        'Best regards,',
+        'Emre Kocatepe',
+        'Admin, AI Keşif Platformu',
+      ].join('\n'),
+      html: letterHtml([
+        'Hello,',
+        'Great news! Your tool recommendation has been reviewed and approved.',
+        'The tool you submitted has now been published on the AI Keşif Platform and is available in our Tools section for users to discover and explore.',
+        { href: toolUrl, label: 'Your Tool in Ai Keşif' },
+        'Thank you for contributing to our platform and helping us grow our AI tool ecosystem. We truly appreciate your contribution!',
+      ]),
+    };
+  }
 
-  return { subject, html };
+  return {
+    subject,
+    text: [
+      'Hello,',
+      '',
+      'Thank you for submitting your tool recommendation to the AI Keşif Platform.',
+      '',
+      'After review, we are not able to publish it in the Tools section at this time. You can update the details and submit it again.',
+      '',
+      `Submit again: ${submitUrl}`,
+      '',
+      'Best regards,',
+      'Emre Kocatepe',
+      'Admin, AI Keşif Platformu',
+    ].join('\n'),
+    html: letterHtml([
+      'Hello,',
+      'Thank you for submitting your tool recommendation to the AI Keşif Platform.',
+      'After review, we are not able to publish it in the Tools section at this time. You can update the details and submit it again.',
+      { href: submitUrl, label: 'Submit again' },
+    ]),
+  };
 }
 
 function normalizeEvent(event) {
@@ -111,6 +154,7 @@ export function decisionUserNote(event) {
   if (event.reason === 'internal_sender') return 'İç kayıt olduğu için mail atılmadı.';
   if (event.reason === 'invalid_email') return 'Formda geçerli e-posta yok, mail atılmadı.';
   if (event.reason === 'missing_config') return 'Mail servisi ayarlı değil, mail atılmadı.';
-  if (event.status === 'failed') return 'Sonuç maili gönderilemedi. Panelden yeniden deneyebilirsiniz.';
+  if (event.status === 'failed')
+    return 'Sonuç maili gönderilemedi. Panelden yeniden deneyebilirsiniz.';
   return '';
 }

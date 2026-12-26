@@ -3,6 +3,7 @@ import { createAdminClient } from '@/utils/supabase/admin';
 import { getSiteOrigin } from '@/utils/siteUrl';
 import {
   APPROVAL_MAIL_BOT_KEY,
+  APPROVAL_MAIL_REPLY_TO,
   buildApprovalMail,
   classifyRecipient,
   nextApprovalMailBotState,
@@ -14,12 +15,15 @@ function eventId() {
 }
 
 function mailFromAddress() {
-  return (
+  const configured =
     process.env.ADMIN_NOTIF_EMAIL_FROM ||
     process.env.RESEND_FROM_EMAIL ||
     process.env.EMAIL_FROM ||
-    'AI Keşif <onboarding@resend.dev>'
-  );
+    'onboarding@resend.dev';
+  const match = String(configured).match(/<([^>]+)>/);
+  const email = (match ? match[1] : String(configured)).trim();
+  const mailbox = email.includes('@') ? email : 'onboarding@resend.dev';
+  return `Emre Kocatepe <${mailbox}>`;
 }
 
 async function readState(admin) {
@@ -49,19 +53,19 @@ async function writeState(admin, state) {
   if (error) logger.warn('[approval-mail-bot] save failed:', error.message || error);
 }
 
-async function sendMail({ to, subject, html }) {
+async function sendMail({ to, subject, html, text }) {
   const apiKey = String(process.env.RESEND_API_KEY || '').trim();
   if (!apiKey) return { sent: false, reason: 'missing_config' };
   try {
     const { Resend } = await import('resend');
     const resend = new Resend(apiKey);
-    const replyTo = process.env.ADMIN_NOTIF_EMAIL_TO || process.env.ADMIN_EMAIL || undefined;
     const { error } = await resend.emails.send({
       from: mailFromAddress(),
       to: [to],
       subject,
       html,
-      replyTo,
+      text,
+      replyTo: APPROVAL_MAIL_REPLY_TO,
     });
     if (error) return { sent: false, reason: error.message || 'send_failed' };
     return { sent: true };

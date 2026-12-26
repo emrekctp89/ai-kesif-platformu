@@ -17,17 +17,25 @@ describe('approval mail bot', () => {
     expect(classifyRecipient('not-an-email').reason).toBe('invalid_email');
   });
 
-  test('writes a bilingual decision mail', () => {
+  test('writes the approval letter Emre sends by hand', () => {
     const approved = buildApprovalMail({
       decision: 'approved',
       toolName: 'SeaArt <AI>',
-      toolUrl: 'https://example.com/tool/seaart',
+      toolUrl: 'https://example.com/tool/seaart?a=1&b=2',
       submitUrl: 'https://example.com/submit',
     });
-    expect(approved.subject).toContain('SeaArt <AI>');
-    expect(approved.html).toContain('SeaArt <AI>');
-    expect(approved.html).toContain('https://example.com/tool/seaart');
-    expect(approved.html).toContain('is now live');
+    expect(approved.subject).toBe('Your tool recommendation has been approved: SeaArt <AI>');
+    expect(approved.text).toContain(
+      'Great news! Your tool recommendation has been reviewed and approved.'
+    );
+    expect(approved.text).toContain(
+      'Your Tool in Ai Keşif: https://example.com/tool/seaart?a=1&b=2'
+    );
+    expect(approved.text).toContain('Best regards,\nEmre Kocatepe\nAdmin, AI Keşif Platformu');
+    expect(approved.html).toContain(
+      '<a href="https://example.com/tool/seaart?a=1&' + 'amp;b=2">Your Tool in Ai Keşif</a>'
+    );
+    expect(approved.html).not.toContain('görevlisi bot');
 
     const rejected = buildApprovalMail({
       decision: 'rejected',
@@ -36,7 +44,8 @@ describe('approval mail bot', () => {
       submitUrl: 'https://example.com/submit',
     });
     expect(rejected.html).toContain('https://example.com/submit');
-    expect(rejected.html).not.toContain('is now live');
+    expect(rejected.html).not.toContain('reviewed and approved');
+    expect(rejected.text).toContain('Emre Kocatepe');
   });
 
   test('keeps the latest decisions and the manager pause flag', () => {
