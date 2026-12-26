@@ -8,6 +8,7 @@ import {
   classifyRecipient,
   nextApprovalMailBotState,
   parseApprovalMailBotState,
+  resolveResendFrom,
 } from '@/lib/approvalMailBot';
 
 function eventId() {
@@ -15,15 +16,9 @@ function eventId() {
 }
 
 function mailFromAddress() {
-  const configured =
-    process.env.ADMIN_NOTIF_EMAIL_FROM ||
-    process.env.RESEND_FROM_EMAIL ||
-    process.env.EMAIL_FROM ||
-    'onboarding@resend.dev';
-  const match = String(configured).match(/<([^>]+)>/);
-  const email = (match ? match[1] : String(configured)).trim();
-  const mailbox = email.includes('@') ? email : 'onboarding@resend.dev';
-  return `Emre Kocatepe <${mailbox}>`;
+  return resolveResendFrom(
+    process.env.ADMIN_NOTIF_EMAIL_FROM || process.env.RESEND_FROM_EMAIL || process.env.EMAIL_FROM
+  );
 }
 
 async function readState(admin) {
@@ -59,8 +54,10 @@ async function sendMail({ to, subject, html, text }) {
   try {
     const { Resend } = await import('resend');
     const resend = new Resend(apiKey);
+    const from = mailFromAddress();
+    if (!from.ok) return { sent: false, reason: from.reason };
     const { error } = await resend.emails.send({
-      from: mailFromAddress(),
+      from: from.from,
       to: [to],
       subject,
       html,

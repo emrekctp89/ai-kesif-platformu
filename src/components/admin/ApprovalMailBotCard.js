@@ -24,7 +24,11 @@ function reasonKey(reason) {
   if (reason === 'paused' || reason === 'manager_paused') return 'mailBotReasonPaused';
   if (reason === 'manager_resumed') return 'mailBotResumed';
   if (reason === 'missing_config') return 'mailBotReasonConfig';
-  if (reason) return 'mailBotReasonFailed';
+  if (reason === 'resend_sandbox') return 'mailBotReasonSandbox';
+  if (reason === 'resend_from_unverified' || reason === 'resend_from_missing') {
+    return 'mailBotReasonFrom';
+  }
+  if (reason) return null;
   return null;
 }
 
@@ -120,6 +124,8 @@ export function ApprovalMailBotCard({ bot }) {
                     </p>
                     {reason ? (
                       <p className="mt-1 text-xs text-muted-foreground">{t(reason)}</p>
+                    ) : event.reason ? (
+                      <p className="mt-1 text-xs text-muted-foreground">{event.reason}</p>
                     ) : null}
                   </div>
                   {canRetry ? (

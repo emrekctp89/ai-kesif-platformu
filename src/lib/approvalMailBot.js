@@ -147,6 +147,33 @@ export function nextApprovalMailBotState(current, event) {
   };
 }
 
+const CONSUMER_FROM_DOMAINS = new Set([
+  'gmail.com',
+  'googlemail.com',
+  'yahoo.com',
+  'hotmail.com',
+  'outlook.com',
+  'live.com',
+  'icloud.com',
+]);
+
+export function resolveResendFrom(configured) {
+  const raw = String(configured || '').trim();
+  const wrapped = raw.match(/<([^>]+)>/);
+  const email = (wrapped ? wrapped[1] : raw).trim().toLowerCase();
+  if (!email.includes('@') || email.startsWith('@') || email.endsWith('@')) {
+    return { ok: false, reason: 'resend_from_missing' };
+  }
+  const domain = email.split('@')[1];
+  if (CONSUMER_FROM_DOMAINS.has(domain)) {
+    return { ok: false, reason: 'resend_from_unverified' };
+  }
+  if (domain === 'resend.dev') {
+    return { ok: false, reason: 'resend_sandbox' };
+  }
+  return { ok: true, from: `Emre Kocatepe <${email}>` };
+}
+
 export function decisionUserNote(event) {
   if (!event) return '';
   if (event.status === 'sent') return 'Önerene sonuç maili gitti.';
@@ -154,6 +181,12 @@ export function decisionUserNote(event) {
   if (event.reason === 'internal_sender') return 'İç kayıt olduğu için mail atılmadı.';
   if (event.reason === 'invalid_email') return 'Formda geçerli e-posta yok, mail atılmadı.';
   if (event.reason === 'missing_config') return 'Mail servisi ayarlı değil, mail atılmadı.';
+  if (event.reason === 'resend_sandbox') {
+    return 'Resend test adresi önerene mail atamaz. Doğrulanmış alan adı gerekli.';
+  }
+  if (event.reason === 'resend_from_unverified' || event.reason === 'resend_from_missing') {
+    return 'Resend gönderen adresi uygun değil. Gmail ile gönderilemez.';
+  }
   if (event.status === 'failed')
     return 'Sonuç maili gönderilemedi. Panelden yeniden deneyebilirsiniz.';
   return '';
